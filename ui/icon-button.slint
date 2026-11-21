@@ -1,0 +1,39 @@
+import { Theme } from "theme.slint";
+
+// Botón de icono con un objetivo táctil de 44×44.
+export component IconButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <color> icon-color: Theme.text-medium;
+    callback clicked();
+    width: Theme.touch-target;
+    height: Theme.touch-target;
+    border-radius: 12px;
+    background: touch.pressed ? Theme.border : touch.has-hover ? Theme.subtle-hover : transparent;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+
+    Image {
+        source: root.icon;
+        width: 20px;
+        height: 20px;
+        colorize: root.icon-color;
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

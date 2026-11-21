@@ -1,0 +1,115 @@
+import { Theme } from "theme.slint";
+
+// Deslizador de enteros con el aspecto del diseño (pista de 4 px y tirador de 20 px).
+// Durante el arrastre sólo cambia `display-value`; value-committed se emite al soltar
+// o con el teclado (←/→, Inicio/Fin), para no guardar los ajustes en cada píxel.
+export component RangeSlider inherits Rectangle {
+    in property <int> value;
+    in property <int> minimum: 0;
+    in property <int> maximum: 100;
+    in property <string> label;
+    out property <int> display-value: root.dragging ? root.drag-value : root.value;
+    callback value-committed(int);
+    property <bool> dragging: false;
+    property <int> drag-value;
+    property <length> thumb: 20px;
+    property <length> thumb-x: (root.display-value - root.minimum) / max(1, root.maximum - root.minimum)
+        * (root.width - root.thumb);
+    height: 20px;
+    min-width: 120px;
+    accessible-role: slider;
+    accessible-label: root.label;
+    accessible-value: root.display-value;
+    accessible-value-minimum: root.minimum;
+    accessible-value-maximum: root.maximum;
+    accessible-value-step: 1;
+    accessible-action-increment => { root.commit(root.value + 1); }
+    accessible-action-decrement => { root.commit(root.value - 1); }
+    forward-focus: focus;
+
+    pure function value-at(x: length) -> int {
+        clamp(
+            round((x - root.thumb / 2) / max(1px, root.width - root.thumb) * (root.maximum - root.minimum)) + root.minimum,
+            root.minimum, root.maximum)
+    }
+
+    function commit(new-value: int) {
+        let clamped = clamp(new-value, root.minimum, root.maximum);
+        if clamped != root.value {
+            root.value-committed(clamped);
+        }
+    }
+
+    // Pista y relleno
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.track;
+    }
+    Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        width: root.thumb-x + root.thumb / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: Theme.accent;
+    }
+    if focus.has-focus: Rectangle {
+        x: root.thumb-x - 3px;
+        width: root.thumb + 6px;
+        height: root.thumb + 6px;
+        border-radius: self.height / 2;
+        border-width: 2px;
+        border-color: Theme.accent-soft-text;
+    }
+    Rectangle {
+        x: root.thumb-x;
+        width: root.thumb;
+        height: root.thumb;
+        border-radius: self.height / 2;
+        background: Theme.surface;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.LeftArrow || event.text == Key.DownArrow {
+                root.commit(root.value - 1);
+                return accept;
+            }
+            if event.text == Key.RightArrow || event.text == Key.UpArrow {
+                root.commit(root.value + 1);
+                return accept;
+            }
+            if event.text == Key.Home {
+                root.commit(root.minimum);
+                return accept;
+            }
+            if event.text == Key.End {
+                root.commit(root.maximum);
+                return accept;
+            }
+            reject
+        }
+    }
+    TouchArea {
+        mouse-cursor: pointer;
+        pointer-event(event) => {
+            if event.kind == PointerEventKind.down && event.button == PointerEventButton.left {
+                root.drag-value = root.value-at(self.mouse-x);
+                root.dragging = true;
+                focus.focus();
+            } else if (event.kind == PointerEventKind.up || event.kind == PointerEventKind.cancel) && root.dragging {
+                root.dragging = false;
+                root.commit(root.drag-value);
+            }
+        }
+        moved => {
+            if root.dragging {
+                root.drag-value = root.value-at(self.mouse-x);
+            }
+        }
+    }
+}

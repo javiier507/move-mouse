@@ -1,0 +1,21 @@
+{
+  "v": 3,
+  "createdOnFiles": {"v": 1, "at": "2026-11-20T10:00:00Z"},
+  "title": "Move Mouse — Rediseño",
+  "launch": {"view": "canvas"},
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {"x": 0, "y": 0, "w": 420, "h": 620, "title": "Contador · en marcha (interactivo)", "is_interactive": true, "radius": 14},
+    "Reposo.dc.html": {"x": 500, "y": 0, "w": 420, "h": 620, "title": "Contador · en reposo", "radius": 14},
+    "Aviso.dc.html": {"x": 1000, "y": 0, "w": 420, "h": 620, "title": "Contador · sin permiso", "radius": 14},
+    "Ajustes.dc.html": {"x": 1500, "y": 0, "w": 420, "h": 1480, "title": "Ajustes (vista completa)", "radius": 14},
+    "Compacto.dc.html": {"x": 0, "y": 1000, "w": 720, "h": 340, "title": "Propuesta · modo compacto y bandeja"},
+    "Guia.dc.html": {"x": 800, "y": 1000, "w": 620, "h": 560, "title": "Guía visual"}
+  },
+  "order": ["Main.dc.html", "Reposo.dc.html", "Aviso.dc.html", "Ajustes.dc.html", "Compacto.dc.html", "Guia.dc.html"],
+  "notes": {
+    "t1": {"x": 0, "y": -260, "text": "Move Mouse — el contador primero", "kind": "title1", "maxW": 1920},
+    "t2": {"x": 0, "y": 760, "text": "Extras propuestos y sistema", "kind": "title1", "maxW": 1420},
+    "n1": {"x": 2000, "y": 0, "w": 320, "text": "Ajustes deja de ser una pestaña: se abre desde el engranaje y conserva arriba una franja con el ciclo en vivo, así se puede detener sin volver.\n\nLas etiquetas «Nuevo» marcan las opciones que recomiendo añadir.", "fill": "teal", "size": "m"}
+  }
+}

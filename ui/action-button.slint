@@ -1,0 +1,61 @@
+import { Theme } from "theme.slint";
+
+export enum ButtonKind { accent, stop }
+
+// Botón relleno con icono opcional, soporte de teclado y accesibilidad.
+export component ActionButton inherits Rectangle {
+    in property <string> label;
+    in property <image> icon;
+    in property <length> icon-size: 16px;
+    in property <ButtonKind> kind: ButtonKind.accent;
+    in property <length> font-size: 15px;
+    in property <length> horizontal-padding: 16px;
+    callback clicked();
+    property <color> base: root.kind == ButtonKind.stop ? Theme.stop : Theme.accent;
+    height: Theme.height-primary;
+    border-radius: Theme.radius-button;
+    background: touch.pressed ? root.base.darker(0.15) : touch.has-hover ? root.base.darker(0.08) : root.base;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.accent-soft;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    animate background { duration: 120ms; }
+
+    HorizontalLayout {
+        alignment: center;
+        spacing: 10px;
+        padding-left: root.horizontal-padding;
+        padding-right: root.horizontal-padding;
+        if root.icon.width > 0: VerticalLayout {
+            alignment: center;
+            Image {
+                source: root.icon;
+                width: root.icon-size;
+                height: root.icon-size;
+                colorize: Theme.text-on-dark;
+            }
+        }
+        Text {
+            text: root.label;
+            color: Theme.text-on-dark;
+            font-size: root.font-size;
+            font-weight: 600;
+            vertical-alignment: center;
+        }
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}

@@ -1,0 +1,39 @@
+import { Theme } from "theme.slint";
+
+export enum ChipKind { idle, running, error }
+
+// Píldora de estado con punto de color.
+export component StatusChip inherits Rectangle {
+    in property <string> text;
+    in property <ChipKind> kind: ChipKind.idle;
+    height: 24px;
+    border-radius: self.height / 2;
+    background: root.kind == ChipKind.running ? Theme.accent-soft
+        : root.kind == ChipKind.error ? Theme.warning-soft : Theme.segmented-track-strong;
+    accessible-role: AccessibleRole.text;
+    accessible-label: root.text;
+
+    HorizontalLayout {
+        padding-left: 10px;
+        padding-right: 10px;
+        spacing: 6px;
+        VerticalLayout {
+            alignment: center;
+            Rectangle {
+                width: 7px;
+                height: 7px;
+                border-radius: 3.5px;
+                background: root.kind == ChipKind.running ? Theme.running-dot
+                    : root.kind == ChipKind.error ? Theme.warning-dot : Theme.idle-dot;
+            }
+        }
+        Text {
+            text: root.text;
+            font-size: 12px;
+            font-weight: 600;
+            vertical-alignment: center;
+            color: root.kind == ChipKind.running ? Theme.accent-soft-text
+                : root.kind == ChipKind.error ? Theme.warning-text : Theme.text-medium;
+        }
+    }
+}

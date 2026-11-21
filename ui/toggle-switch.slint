@@ -1,0 +1,63 @@
+import { Theme } from "theme.slint";
+
+// Interruptor de 44×26. No cambia su propio estado: emite toggled(nuevo valor) y
+// quien lo usa actualiza `checked`, igual que el resto de ajustes.
+export component ToggleSwitch inherits Rectangle {
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    in property <string> label;
+    callback toggled(bool);
+    width: 44px;
+    height: 26px;
+    border-radius: self.height / 2;
+    background: !root.enabled ? Theme.switch-disabled : root.checked ? Theme.accent : Theme.switch-off;
+    accessible-role: switch;
+    accessible-label: root.label;
+    accessible-checkable: true;
+    accessible-checked: root.checked;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { root.toggle(); }
+    forward-focus: focus;
+    animate background { duration: 120ms; }
+
+    public function toggle() {
+        if root.enabled {
+            root.toggled(!root.checked);
+        }
+    }
+
+    // Anillo de foco exterior para no tapar la pista.
+    if focus.has-focus: Rectangle {
+        width: parent.width + 6px;
+        height: parent.height + 6px;
+        border-radius: self.height / 2;
+        border-width: 2px;
+        border-color: Theme.accent;
+    }
+    Rectangle {
+        x: root.checked ? root.width - self.width - 3px : 3px;
+        width: 20px;
+        height: 20px;
+        border-radius: 10px;
+        background: Theme.surface;
+        drop-shadow-color: #00000033;
+        drop-shadow-blur: 2px;
+        drop-shadow-offset-y: 1px;
+        animate x { duration: 120ms; easing: ease-out; }
+    }
+    focus := FocusScope {
+        enabled: root.enabled;
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.toggle();
+                return accept;
+            }
+            reject
+        }
+    }
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.toggle(); }
+    }
+}

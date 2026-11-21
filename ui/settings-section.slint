@@ -1,0 +1,96 @@
+import { Theme } from "theme.slint";
+import { ToggleSwitch } from "toggle-switch.slint";
+
+// Grupo de ajustes: etiqueta en mayúsculas, tarjeta con filas (@children) y nota opcional.
+// Para añadir parámetros nuevos, crea otra SettingsSection en SettingsPage.
+export component SettingsSection inherits VerticalLayout {
+    in property <string> title;
+    in property <string> note;
+    spacing: 8px;
+
+    HorizontalLayout {
+        padding-left: 4px;
+        Text {
+            text: root.title;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.66px;
+            color: Theme.text-secondary;
+        }
+    }
+    Rectangle {
+        border-radius: Theme.radius-card;
+        background: Theme.surface;
+        border-width: 1px;
+        border-color: Theme.border;
+        clip: true;
+        VerticalLayout {
+            @children
+        }
+    }
+    if root.note != "": HorizontalLayout {
+        padding-left: 4px;
+        padding-right: 4px;
+        Text {
+            text: root.note;
+            font-size: 12px;
+            color: Theme.text-secondary;
+            wrap: word-wrap;
+        }
+    }
+}
+
+// Línea divisoria entre filas de una SettingsSection.
+export component SettingsDivider inherits Rectangle {
+    height: 1px;
+    background: Theme.divider;
+}
+
+// Fila con título, descripción e interruptor. Toda la fila es pulsable.
+export component SettingsToggleRow inherits Rectangle {
+    in property <string> title;
+    in property <string> description;
+    in property <bool> checked;
+    in property <bool> enabled: true;
+    callback toggled(bool);
+
+    TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { control.toggle(); }
+    }
+    HorizontalLayout {
+        padding-top: 12px;
+        padding-bottom: 12px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: center;
+            spacing: 2px;
+            horizontal-stretch: 1;
+            Text {
+                text: root.title;
+                font-size: 14px;
+                font-weight: 500;
+                color: root.enabled ? Theme.text : Theme.text-secondary;
+                wrap: word-wrap;
+            }
+            if root.description != "": Text {
+                text: root.description;
+                font-size: 12px;
+                color: Theme.text-secondary;
+                wrap: word-wrap;
+            }
+        }
+        VerticalLayout {
+            alignment: center;
+            control := ToggleSwitch {
+                checked: root.checked;
+                enabled: root.enabled;
+                label: root.title;
+                toggled(value) => { root.toggled(value); }
+            }
+        }
+    }
+}

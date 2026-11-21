@@ -1,0 +1,90 @@
+import { Theme } from "theme.slint";
+
+// Anillo de progreso que empieza arriba y avanza en el sentido de las agujas del reloj.
+// El contenido (@children) se centra dentro del anillo.
+export component ProgressRing inherits Rectangle {
+    in property <length> size: 248px;
+    in property <length> stroke: 8px;
+    in property <float> progress: 0;
+    // Pista punteada para el estado de error. Slint no admite stroke-dasharray:
+    // se dibuja con puntos repartidos sobre la circunferencia.
+    in property <bool> dashed: false;
+    in property <int> dash-count: 40;
+    in property <color> track-color: Theme.track;
+    in property <color> arc-color: Theme.accent;
+    width: root.size;
+    height: root.size;
+
+    // Coordenadas del viewbox (sin unidades), 1:1 con píxeles lógicos.
+    property <float> extent: root.size / 1px;
+    property <float> mid: root.extent / 2;
+    property <float> radius: (root.size - root.stroke) / 2 / 1px;
+    // Un arco de 360° exactos degenera en un punto: se limita a casi una vuelta.
+    property <float> clamped: max(0, min(0.9999, root.progress));
+    property <angle> sweep-angle: 360deg * root.clamped;
+
+    if !root.dashed: Path {
+        width: root.size;
+        height: root.size;
+        viewbox-width: root.extent;
+        viewbox-height: root.extent;
+        stroke: root.track-color;
+        stroke-width: root.stroke;
+        MoveTo {
+            x: root.mid;
+            y: root.mid - root.radius;
+        }
+        ArcTo {
+            x: root.mid;
+            y: root.mid + root.radius;
+            radius-x: root.radius;
+            radius-y: root.radius;
+            sweep: true;
+        }
+        ArcTo {
+            x: root.mid;
+            y: root.mid - root.radius;
+            radius-x: root.radius;
+            radius-y: root.radius;
+            sweep: true;
+        }
+    }
+
+    for index in (root.dashed ? root.dash-count : 0): Rectangle {
+        property <angle> at: 360deg * index / root.dash-count;
+        property <length> dot: root.stroke * 0.75;
+        x: (root.mid + root.radius * sin(self.at)) * 1px - self.dot / 2;
+        y: (root.mid - root.radius * cos(self.at)) * 1px - self.dot / 2;
+        width: self.dot;
+        height: self.dot;
+        border-radius: self.dot / 2;
+        background: root.track-color;
+    }
+
+    if !root.dashed && root.clamped > 0: Path {
+        width: root.size;
+        height: root.size;
+        viewbox-width: root.extent;
+        viewbox-height: root.extent;
+        stroke: root.arc-color;
+        stroke-width: root.stroke;
+        stroke-line-cap: round;
+        MoveTo {
+            x: root.mid;
+            y: root.mid - root.radius;
+        }
+        ArcTo {
+            x: root.mid + root.radius * sin(root.sweep-angle);
+            y: root.mid - root.radius * cos(root.sweep-angle);
+            radius-x: root.radius;
+            radius-y: root.radius;
+            large-arc: root.clamped > 0.5;
+            sweep: true;
+        }
+    }
+
+    VerticalLayout {
+        alignment: center;
+        @children
+    }
+}

@@ -1,0 +1,88 @@
+import "assets/fonts/Inter-Regular.ttf";
+import "assets/fonts/Inter-Medium.ttf";
+import "assets/fonts/Inter-SemiBold.ttf";
+import { Theme } from "ui/theme.slint";
+import { CounterPage } from "ui/counter-page.slint";
+import { SettingsPage } from "ui/settings-page.slint";
+
+export component AppWindow inherits Window {
+    title: "Move Mouse";
+    preferred-width: 420px;
+    preferred-height: 620px;
+    min-width: 380px;
+    min-height: 580px;
+    background: Theme.background;
+    default-font-family: "Inter";
+    default-font-size: 14px;
+    // No se persiste: cada apertura comienza en el contador.
+    in-out property <bool> settings-open: false;
+    in-out property <int> interval: 30;
+    in property <string> interval-label: "30 s";
+    in property <bool> running: false;
+    in property <bool> has-error: false;
+    in property <string> status: "Detenido";
+    in property <string> countdown: "00:30";
+    in property <int> remaining: 30;
+    in property <float> progress: 0;
+    in property <int> movement-count: 0;
+    in property <string> last-movement: "";
+    in property <string> backend-label: "Control local del sistema";
+    in property <string> notice: "";
+    in-out property <bool> idle-only: true;
+    in property <bool> idle-available: false;
+    in-out property <int> distance: 8;
+    in-out property <bool> return-to-origin: true;
+    // Se omitió el último movimiento porque el usuario estaba usando el equipo.
+    in property <bool> skipped-notice: false;
+    // Instrucciones para el usuario cuando no se puede controlar el puntero.
+    in property <string> help-text;
+    in property <string> help-command;
+    callback toggle-requested();
+    callback interval-selected(int);
+    callback idle-only-changed(bool);
+    callback distance-changed(int);
+    callback return-to-origin-changed(bool);
+
+    VerticalLayout {
+        if !root.settings-open: CounterPage {
+            interval: root.interval;
+            interval-label: root.interval-label;
+            running: root.running;
+            has-error: root.has-error;
+            status: root.status;
+            countdown: root.countdown;
+            remaining: root.remaining;
+            progress: root.progress;
+            movement-count: root.movement-count;
+            last-movement: root.last-movement;
+            skipped-notice: root.skipped-notice;
+            notice: root.notice;
+            backend-label: root.backend-label;
+            help-text: root.help-text;
+            help-command: root.help-command;
+            toggle-requested => { root.toggle-requested(); }
+            interval-selected(value) => { root.interval-selected(value); }
+            settings-requested => { root.settings-open = true; }
+        }
+        if root.settings-open: SettingsPage {
+            interval: root.interval;
+            running: root.running;
+            has-error: root.has-error;
+            status: root.status;
+            countdown: root.countdown;
+            progress: root.progress;
+            movement-count: root.movement-count;
+            skipped-notice: root.skipped-notice;
+            idle-only: root.idle-only;
+            idle-available: root.idle-available;
+            distance: root.distance;
+            return-to-origin: root.return-to-origin;
+            interval-selected(value) => { root.interval-selected(value); }
+            idle-only-changed(value) => { root.idle-only-changed(value); }
+            distance-changed(value) => { root.distance-changed(value); }
+            return-to-origin-changed(value) => { root.return-to-origin-changed(value); }
+            toggle-requested => { root.toggle-requested(); }
+            back-requested => { root.settings-open = false; }
+        }
+    }
+}

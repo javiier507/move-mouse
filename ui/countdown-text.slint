@@ -1,0 +1,75 @@
+import { Theme } from "theme.slint";
+
+// Inter usa cifras proporcionales y Slint no permite activar "tnum":
+// cada dígito ocupa una celda de ancho fijo para que la cuenta no cambie de ancho.
+component Glyph inherits Text {
+    in property <length> cell;
+    width: self.cell;
+    horizontal-alignment: center;
+    vertical-alignment: center;
+    font-weight: 600;
+}
+
+// Cuenta en mm:ss, o h:mm:ss a partir de una hora.
+export component CountdownText inherits Rectangle {
+    in property <int> seconds;
+    in property <length> font-size: 64px;
+    in property <color> text-color: Theme.text;
+    property <int> hours: floor(root.seconds / 3600);
+    property <int> minutes: floor(mod(root.seconds, 3600) / 60);
+    property <int> secs: mod(root.seconds, 60);
+    // Ancho de las cifras de Inter SemiBold con el letter-spacing de −0.03em del diseño.
+    property <length> digit: root.font-size * 0.6;
+    property <length> colon: root.font-size * 0.28;
+    property <string> text-value: (root.hours > 0 ? root.hours + ":" : "")
+        + floor(root.minutes / 10) + mod(root.minutes, 10) + ":"
+        + floor(root.secs / 10) + mod(root.secs, 10);
+    accessible-role: text;
+    accessible-label: root.text-value;
+
+    HorizontalLayout {
+        alignment: center;
+        if root.hours > 0: Glyph {
+            cell: root.digit * (root.hours >= 10 ? 2 : 1);
+            text: root.hours;
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        if root.hours > 0: Glyph {
+            cell: root.colon;
+            text: ":";
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        Glyph {
+            cell: root.digit;
+            text: floor(root.minutes / 10);
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        Glyph {
+            cell: root.digit;
+            text: mod(root.minutes, 10);
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        Glyph {
+            cell: root.colon;
+            text: ":";
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        Glyph {
+            cell: root.digit;
+            text: floor(root.secs / 10);
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+        Glyph {
+            cell: root.digit;
+            text: mod(root.secs, 10);
+            font-size: root.font-size;
+            color: root.text-color;
+        }
+    }
+}

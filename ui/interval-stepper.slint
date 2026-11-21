@@ -1,0 +1,124 @@
+import { Theme } from "theme.slint";
+
+component StepButton inherits Rectangle {
+    in property <image> icon;
+    in property <string> label;
+    in property <bool> enabled: true;
+    callback clicked();
+    width: Theme.height-control;
+    height: Theme.height-control;
+    background: touch.pressed && root.enabled ? Theme.border
+        : touch.has-hover && root.enabled ? Theme.subtle-hover : Theme.subtle;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+
+    Image {
+        source: root.icon;
+        width: 16px;
+        height: 16px;
+        colorize: Theme.text-strong;
+        opacity: root.enabled ? 1 : 0.35;
+    }
+    touch := TouchArea {
+        enabled: root.enabled;
+        mouse-cursor: root.enabled ? pointer : default;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Campo numérico con botones − y +. Sólo emite valores enteros dentro del rango;
+// si el texto no es válido, se restaura el valor actual.
+export component IntervalStepper inherits HorizontalLayout {
+    in property <int> value;
+    in property <int> minimum: 1;
+    in property <int> maximum: 3600;
+    in property <string> unit: "seg";
+    in property <string> label: "Intervalo en segundos";
+    callback value-submitted(int);
+    spacing: 12px;
+
+    function submit() {
+        if input.text.is-float()
+            && round(input.text.to-float()) == input.text.to-float()
+            && input.text.to-float() >= root.minimum
+            && input.text.to-float() <= root.maximum {
+            if round(input.text.to-float()) != root.value {
+                root.value-submitted(round(input.text.to-float()));
+            }
+        }
+        // Normaliza el texto ("030" → "30") o deshace una entrada inválida.
+        input.text = root.value;
+    }
+
+    function step(delta: int) {
+        root.value-submitted(max(root.minimum, min(root.maximum, root.value + delta)));
+    }
+
+    changed value => { input.text = root.value; }
+
+    Rectangle {
+        border-width: 1px;
+        border-color: input.has-focus ? Theme.accent : Theme.control-border;
+        border-radius: Theme.radius-control;
+        clip: true;
+        HorizontalLayout {
+            padding: 1px;
+            StepButton {
+                icon: @image-url("../assets/icons/minus.svg");
+                label: "Restar 1 segundo";
+                enabled: root.value > root.minimum;
+                clicked => { root.step(-1); }
+            }
+            Rectangle {
+                width: 52px;
+                background: Theme.surface;
+                keys := FocusScope {
+                    key-pressed(event) => {
+                        if event.text == Key.UpArrow {
+                            root.step(1);
+                            return accept;
+                        }
+                        if event.text == Key.DownArrow {
+                            root.step(-1);
+                            return accept;
+                        }
+                        reject
+                    }
+                    input := TextInput {
+                        text: root.value;
+                        input-type: number;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                        font-size: 14px;
+                        font-weight: 600;
+                        color: Theme.text;
+                        selection-background-color: Theme.accent-soft;
+                        selection-foreground-color: Theme.text;
+                        accessible-label: root.label;
+                        accepted => { root.submit(); }
+                        changed has-focus => {
+                            if !self.has-focus {
+                                root.submit();
+                            }
+                        }
+                    }
+                }
+            }
+            StepButton {
+                icon: @image-url("../assets/icons/plus.svg");
+                label: "Sumar 1 segundo";
+                enabled: root.value < root.maximum;
+                clicked => { root.step(1); }
+            }
+        }
+    }
+    Text {
+        text: root.unit;
+        width: 22px;
+        font-size: 13px;
+        color: Theme.text-secondary;
+        vertical-alignment: center;
+    }
+}

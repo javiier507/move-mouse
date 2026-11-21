@@ -1,0 +1,402 @@
+import { Theme } from "theme.slint";
+import { ActionButton, ButtonKind } from "action-button.slint";
+import { CountdownText } from "countdown-text.slint";
+import { IconButton } from "icon-button.slint";
+import { ProgressRing } from "progress-ring.slint";
+import { SegmentedControl, SegmentOption } from "segmented-control.slint";
+import { ChipKind, StatusChip } from "status-chip.slint";
+
+// Píldora "Cada 30 s ▾" que despliega los intervalos rápidos.
+component IntervalPill inherits Rectangle {
+    in property <string> interval-label;
+    callback clicked();
+    height: Theme.height-control;
+    border-radius: self.height / 2;
+    border-width: focus.has-focus ? 2px : 1px;
+    border-color: focus.has-focus ? Theme.accent : Theme.control-border;
+    background: touch.has-hover ? Theme.subtle : Theme.surface;
+    accessible-role: button;
+    accessible-label: "Cambiar intervalo, cada " + root.interval-label;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+
+    HorizontalLayout {
+        padding-left: 14px;
+        padding-right: 12px;
+        spacing: 6px;
+        Text {
+            text: "Cada " + root.interval-label;
+            font-size: 13px;
+            font-weight: 500;
+            color: Theme.text-strong;
+            vertical-alignment: center;
+        }
+        VerticalLayout {
+            alignment: center;
+            Image {
+                source: @image-url("../assets/icons/chevron-down.svg");
+                width: 16px;
+                height: 16px;
+                colorize: Theme.text-strong;
+            }
+        }
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Tarjeta de aviso cuando no se puede controlar el puntero. «Ver instrucciones»
+// despliega dentro de la tarjeta los pasos para dar acceso (si los hay).
+component ErrorCard inherits Rectangle {
+    in property <string> message;
+    in property <string> help-text;
+    in property <string> help-command;
+    in-out property <bool> help-open: false;
+    border-radius: Theme.radius-button;
+    background: Theme.surface;
+    border-width: 1px;
+    border-color: Theme.warning-border;
+    accessible-role: text;
+    accessible-label: "No se puede mover el puntero. " + root.message;
+
+    HorizontalLayout {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 12px;
+        VerticalLayout {
+            alignment: start;
+            Rectangle {
+                width: 32px;
+                height: 32px;
+                border-radius: 9px;
+                background: Theme.warning-soft;
+                Image {
+                    source: @image-url("../assets/icons/alert.svg");
+                    width: 18px;
+                    height: 18px;
+                    colorize: Theme.warning;
+                }
+            }
+        }
+        VerticalLayout {
+            spacing: 4px;
+            horizontal-stretch: 1;
+            Text {
+                text: "No se puede mover el puntero";
+                font-size: 14px;
+                font-weight: 600;
+                color: Theme.text;
+                wrap: word-wrap;
+            }
+            Text {
+                text: root.message;
+                font-size: 12px;
+                color: Theme.text-medium;
+                wrap: word-wrap;
+            }
+            if root.help-open: Text {
+                text: root.help-text;
+                font-size: 12px;
+                color: Theme.text-medium;
+                wrap: word-wrap;
+            }
+            // Se puede seleccionar y copiar.
+            if root.help-open && root.help-command != "": Rectangle {
+                border-radius: 6px;
+                background: Theme.code-background;
+                HorizontalLayout {
+                    padding: 8px;
+                    TextInput {
+                        text: root.help-command;
+                        read-only: true;
+                        wrap: word-wrap;
+                        font-family: "monospace";
+                        font-size: 11px;
+                        color: Theme.text;
+                        selection-background-color: Theme.warning-border;
+                        selection-foreground-color: Theme.text;
+                        accessible-label: "Regla para copiar";
+                    }
+                }
+            }
+            if root.help-text != "": HorizontalLayout {
+                alignment: start;
+                padding-top: 2px;
+                link := Text {
+                    text: root.help-open ? "Ocultar instrucciones" : "Ver instrucciones";
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: link-touch.has-hover ? #6E3018 : Theme.warning-text;
+                    accessible-role: button;
+                    accessible-label: root.help-open ? "Ocultar instrucciones de permisos" : "Ver instrucciones de permisos";
+                    accessible-action-default => { root.help-open = !root.help-open; }
+                    link-touch := TouchArea {
+                        mouse-cursor: pointer;
+                        clicked => { root.help-open = !root.help-open; }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component CounterPage inherits Rectangle {
+    in property <int> interval;
+    in property <string> interval-label;
+    in property <bool> running;
+    in property <bool> has-error;
+    in property <string> status;
+    in property <string> countdown;
+    in property <int> remaining;
+    in property <float> progress;
+    in property <int> movement-count;
+    in property <string> last-movement;
+    in property <bool> skipped-notice;
+    in property <string> notice;
+    in property <string> backend-label;
+    in property <string> help-text;
+    in property <string> help-command;
+    callback toggle-requested();
+    callback interval-selected(int);
+    callback settings-requested();
+    // El selector rápido sustituye a la píldora mientras está abierto.
+    property <bool> presets-open: false;
+    // Instrucciones desplegadas en la tarjeta de error; ocultan el anillo para que quepan.
+    property <bool> help-open: false;
+    changed has-error => { root.help-open = false; }
+    background: Theme.background;
+
+    init => { keys.focus(); }
+
+    keys := FocusScope {
+        key-pressed(event) => {
+            if event.text == Key.Escape && root.presets-open {
+                root.presets-open = false;
+                return accept;
+            }
+            reject
+        }
+
+        VerticalLayout {
+            padding-top: 18px;
+            padding-left: 24px;
+            padding-right: 24px;
+            padding-bottom: 16px;
+
+            // Cabecera
+            HorizontalLayout {
+                height: Theme.touch-target;
+                spacing: 10px;
+                VerticalLayout {
+                    alignment: center;
+                    Rectangle {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 9px;
+                        background: Theme.accent;
+                        Image {
+                            source: @image-url("../assets/mouse.svg");
+                            width: 18px;
+                            height: 18px;
+                        }
+                    }
+                }
+                Text {
+                    text: "Move Mouse";
+                    font-size: 15px;
+                    font-weight: 600;
+                    color: Theme.text;
+                    vertical-alignment: center;
+                    horizontal-stretch: 1;
+                }
+                IconButton {
+                    icon: @image-url("../assets/icons/gear.svg");
+                    label: "Ajustes";
+                    clicked => { root.settings-requested(); }
+                }
+            }
+
+            // Centro
+            VerticalLayout {
+                vertical-stretch: 1;
+                alignment: center;
+                spacing: root.has-error ? 18px : 20px;
+
+                if !root.has-error: HorizontalLayout {
+                    alignment: center;
+                    ProgressRing {
+                        progress: root.running ? root.progress : 0;
+                        VerticalLayout {
+                            spacing: 6px;
+                            HorizontalLayout {
+                                alignment: center;
+                                StatusChip {
+                                    text: root.status;
+                                    kind: root.running ? ChipKind.running : ChipKind.idle;
+                                }
+                            }
+                            CountdownText {
+                                seconds: root.remaining;
+                                // h:mm:ss no cabe a 64 px dentro del anillo.
+                                font-size: root.remaining >= 3600 ? 52px : 64px;
+                            }
+                            Text {
+                                text: root.running ? "para el próximo movimiento" : "intervalo entre movimientos";
+                                font-size: 13px;
+                                color: Theme.text-secondary;
+                                horizontal-alignment: center;
+                            }
+                        }
+                    }
+                }
+
+                if root.has-error && !root.help-open: HorizontalLayout {
+                    alignment: center;
+                    ProgressRing {
+                        size: 208px;
+                        dashed: true;
+                        VerticalLayout {
+                            spacing: 6px;
+                            HorizontalLayout {
+                                alignment: center;
+                                StatusChip {
+                                    text: root.status;
+                                    kind: ChipKind.error;
+                                }
+                            }
+                            CountdownText {
+                                seconds: root.remaining;
+                                font-size: 54px;
+                                text-color: Theme.muted-countdown;
+                            }
+                        }
+                    }
+                }
+
+                if root.has-error: ErrorCard {
+                    message: root.notice;
+                    help-text: root.help-text;
+                    help-command: root.help-command;
+                    help-open <=> root.help-open;
+                }
+
+                if !root.has-error: HorizontalLayout {
+                    height: 40px;
+                    alignment: center;
+                    if !root.presets-open: VerticalLayout {
+                        alignment: center;
+                        IntervalPill {
+                            interval-label: root.interval-label;
+                            clicked => { root.presets-open = true; }
+                        }
+                    }
+                    if root.presets-open: VerticalLayout {
+                        alignment: center;
+                        SegmentedControl {
+                            options: [
+                                { label: "15 s", value: 15 },
+                                { label: "30 s", value: 30 },
+                                { label: "1 min", value: 60 },
+                                { label: "2 min", value: 120 },
+                            ];
+                            selected: root.interval;
+                            more-label: "Más…";
+                            equal-width: false;
+                            track: Theme.segmented-track-strong;
+                            option-selected(value) => {
+                                root.presets-open = false;
+                                root.interval-selected(value);
+                            }
+                            more-clicked => {
+                                root.presets-open = false;
+                                root.settings-requested();
+                            }
+                        }
+                    }
+                }
+
+                if !root.has-error && root.movement-count > 0: HorizontalLayout {
+                    alignment: center;
+                    spacing: 14px;
+                    HorizontalLayout {
+                        spacing: 4px;
+                        Text {
+                            text: root.movement-count;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: Theme.text;
+                        }
+                        Text {
+                            text: root.movement-count == 1 ? "movimiento" : "movimientos";
+                            font-size: 12px;
+                            color: Theme.text-secondary;
+                        }
+                    }
+                    VerticalLayout {
+                        alignment: center;
+                        Rectangle {
+                            width: 1px;
+                            height: 14px;
+                            background: Theme.separator;
+                        }
+                    }
+                    Text {
+                        text: root.skipped-notice ? "Omitido: estabas usando el equipo" : "Último: " + root.last-movement;
+                        font-size: 12px;
+                        color: Theme.text-secondary;
+                    }
+                }
+
+                if !root.has-error && root.movement-count == 0: Text {
+                    text: root.skipped-notice
+                        ? "Omitido: estabas usando el equipo."
+                        : "El primer movimiento llega al completar el intervalo.";
+                    font-size: 12px;
+                    color: Theme.text-secondary;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+
+                if !root.has-error && root.notice != "": Text {
+                    text: root.notice;
+                    font-size: 12px;
+                    color: Theme.warning;
+                    horizontal-alignment: center;
+                    wrap: word-wrap;
+                }
+            }
+
+            ActionButton {
+                label: root.has-error ? "Reintentar" : root.running ? "Detener" : "Iniciar";
+                icon: root.has-error ? @image-url("../assets/icons/refresh.svg")
+                    : root.running ? @image-url("../assets/icons/stop.svg")
+                    : @image-url("../assets/icons/play.svg");
+                icon-size: root.has-error ? 18px : 16px;
+                kind: root.running ? ButtonKind.stop : ButtonKind.accent;
+                clicked => { root.toggle-requested(); }
+            }
+
+            Text {
+                text: root.backend-label + " · Sin clics · Se detiene al cerrar";
+                font-size: 11px;
+                color: Theme.text-secondary;
+                horizontal-alignment: center;
+                height: 25px;
+                vertical-alignment: bottom;
+            }
+        }
+    }
+}

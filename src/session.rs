@@ -1,0 +1,44 @@
+//! Tipo de sesión gráfica, a partir de variables de entorno.
+
+/// Lectura de una variable de entorno; inyectable en las pruebas.
+pub type Env<'a> = &'a dyn Fn(&str) -> Option<String>;
+
+pub fn system_env(name: &str) -> Option<String> {
+    std::env::var(name).ok()
+}
+
+fn non_empty(env: Env, name: &str) -> bool {
+    env(name).is_some_and(|value| !value.is_empty())
+}
+
+pub fn is_wayland(env: Env) -> bool {
+    env("XDG_SESSION_TYPE").as_deref() == Some("wayland") || non_empty(env, "WAYLAND_DISPLAY")
+}
+
+/// X11 nativo. En Wayland no se usa XWayland: no controla el puntero global ni ve
+/// la actividad fuera de las ventanas X11.
+pub fn is_x11(env: Env) -> bool {
+    !is_wayland(env) && non_empty(env, "DISPLAY")
+}
+
+#[cfg(test)]
+pub(crate) fn fake_env(vars: &[(&str, &str)]) -> impl Fn(&str) -> Option<String> {
+    let vars: Vec<(String, String)> =
+        vars.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect();
+    move |name| vars.iter().find(|(k, _)| k == name).map(|(_, v)| v.clone())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_session_type() {
+        assert!(is_wayland(&fake_env(&[("XDG_SESSION_TYPE", "wayland")])));
+        assert!(is_wayland(&fake_env(&[("WAYLAND_DISPLAY", "wayland-0")])));
+        assert!(!is_wayland(&fake_env(&[("WAYLAND_DISPLAY", ""), ("DISPLAY", ":0")])));
+        assert!(is_x11(&fake_env(&[("XDG_SESSION_TYPE", "x11"), ("DISPLAY", ":0")])));
+        assert!(!is_x11(&fake_env(&[("DISPLAY", ":0"), ("WAYLAND_DISPLAY", "wayland-0")])));
+        assert!(!is_x11(&fake_env(&[])));
+    }
+}

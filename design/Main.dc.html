@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Contador en marcha</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#116454}a:hover{color:#0B4A3F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 420px; height: 620px; box-sizing: border-box; background: #F3F5F2; font-family: Inter, system-ui, sans-serif; color: #1B2D28; display: flex; flex-direction: column; padding: 18px 24px 16px">
+
+  <header style="display: flex; align-items: center; gap: 10px; height: 44px">
+    <div style="width: 32px; height: 32px; border-radius: 9px; background: #147D70; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <svg aria-hidden="true" width="18" height="18" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><rect x="7" y="3" width="18" height="26" rx="9"></rect><path d="M16 4v8"></path><path d="M7 14h18"></path></svg>
+    </div>
+    <div style="font-size: 15px; font-weight: 600; flex-grow: 1">Move Mouse</div>
+    <a href="Ajustes.dc.html" aria-label="Ajustes" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #4C5D56; text-decoration: none">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+    </a>
+  </header>
+
+  <main style="flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px">
+    <div style="position: relative; width: 248px; height: 248px">
+      <svg aria-hidden="true" width="248" height="248" viewBox="0 0 248 248" fill="none">
+        <circle cx="124" cy="124" r="114" stroke="#E2E9E5" stroke-width="8"></circle>
+        <circle cx="124" cy="124" r="114" stroke="{{ringColor}}" stroke-width="8" stroke-linecap="round" stroke-dasharray="716.3" stroke-dashoffset="{{dashOffset}}" transform="rotate(-90 124 124)" style="transition: stroke-dashoffset 0.9s linear"></circle>
+      </svg>
+      <div style="position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px">
+        <div style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: {{chipBg}}; color: {{chipColor}}; font-size: 12px; font-weight: 600">
+          <span style="width: 7px; height: 7px; border-radius: 4px; background: {{dotColor}}"></span>
+          <span>{{statusText}}</span>
+        </div>
+        <div role="timer" aria-live="off" style="font-size: 64px; font-weight: 600; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.05">{{countdown}}</div>
+        <div style="font-size: 13px; color: #5F6E67">{{caption}}</div>
+      </div>
+    </div>
+
+    <div style="height: 40px; display: flex; align-items: center">
+      <sc-if value="{{showPresets}}" hint-placeholder-val="{{ false }}">
+        <div role="group" aria-label="Intervalo" style="display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: #E7ECE9">
+          <sc-for list="{{presets}}" as="p" hint-placeholder-count="4">
+            <button onClick="{{p.pick}}" aria-pressed="{{p.pressed}}" style="height: 34px; min-width: 56px; padding: 0 10px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 600; background: {{p.bg}}; color: {{p.color}}; box-shadow: {{p.shadow}}">{{p.label}}</button>
+          </sc-for>
+          <a href="Ajustes.dc.html" style="height: 34px; padding: 0 10px; display: flex; align-items: center; border-radius: 9px; font-size: 13px; font-weight: 600; color: #4C5D56; text-decoration: none">Más…</a>
+        </div>
+      </sc-if>
+      <sc-if value="{{showChip}}" hint-placeholder-val="{{ true }}">
+        <button onClick="{{openPresets}}" style="height: 36px; padding: 0 12px 0 14px; display: flex; align-items: center; gap: 6px; border: 1px solid #DCE4DF; border-radius: 999px; background: #FFFFFF; color: #2E433C; font-size: 13px; font-weight: 500">
+          <span>Cada {{intervalLabel}}</span>
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"></path></svg>
+        </button>
+      </sc-if>
+    </div>
+
+    <div style="display: flex; align-items: center; gap: 14px; font-size: 12px; color: #5F6E67">
+      <span><strong style="color: #1B2D28; font-weight: 600">{{count}}</strong> movimientos</span>
+      <span aria-hidden="true" style="width: 1px; height: 14px; background: #D3DCD7"></span>
+      <span>Último: {{last}}</span>
+    </div>
+  </main>
+
+  <button onClick="{{toggle}}" style="height: 52px; border: 0; border-radius: 14px; background: {{btnBg}}; color: #FFFFFF; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px">
+    <sc-if value="{{running}}" hint-placeholder-val="{{ true }}">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2.5"></rect></svg>
+    </sc-if>
+    <sc-if value="{{idle}}" hint-placeholder-val="{{ false }}">
+      <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z"></path></svg>
+    </sc-if>
+    <span>{{btnLabel}}</span>
+  </button>
+
+  <p style="margin: 12px 0 0; text-align: center; font-size: 11px; color: #5F6E67">uinput · Sin clics · Se detiene al cerrar</p>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":620}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { running: true, interval: 30, remaining: 18, count: 12, last: '14:32:05', showPresets: false };
+  }
+  componentDidMount() {
+    this.timer = setInterval(() => this.tick(), 1000);
+  }
+  componentWillUnmount() {
+    clearInterval(this.timer);
+  }
+  tick() {
+    if (!this.state.running) return;
+    const r = this.state.remaining - 1;
+    if (r <= 0) {
+      const now = new Date().toLocaleTimeString('es-ES', { hour12: false });
+      this.setState({ remaining: this.state.interval, count: this.state.count + 1, last: now });
+    } else {
+      this.setState({ remaining: r });
+    }
+  }
+  fmt(s) {
+    const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    const pad = (n) => String(n).padStart(2, '0');
+    return h > 0 ? h + ':' + pad(m) + ':' + pad(sec) : pad(m) + ':' + pad(sec);
+  }
+  label(s) {
+    return s >= 60 ? (s / 60) + ' min' : s + ' s';
+  }
+  renderVals() {
+    const st = this.state;
+    const C = 716.3;
+    const progress = st.running ? (st.interval - st.remaining) / st.interval : 0;
+    const presets = [15, 30, 60, 120].map((v) => {
+      const on = st.interval === v;
+      return {
+        label: this.label(v),
+        pressed: on ? 'true' : 'false',
+        bg: on ? '#FFFFFF' : 'transparent',
+        color: on ? '#116454' : '#4C5D56',
+        shadow: on ? '0 1px 2px rgba(27,45,40,0.12)' : 'none',
+        pick: () => this.setState({ interval: v, remaining: v, showPresets: false })
+      };
+    });
+    return {
+      running: st.running,
+      idle: !st.running,
+      countdown: this.fmt(st.running ? st.remaining : st.interval),
+      caption: st.running ? 'para el próximo movimiento' : 'intervalo entre movimientos',
+      statusText: st.running ? 'En marcha' : 'Detenido',
+      chipBg: st.running ? '#DFF1EB' : '#E7ECE9',
+      chipColor: st.running ? '#116454' : '#4C5D56',
+      dotColor: st.running ? '#1C9C79' : '#8E9C95',
+      ringColor: st.running ? '#147D70' : '#E2E9E5',
+      dashOffset: (C * (1 - progress)).toFixed(1),
+      btnBg: st.running ? '#22363D' : '#147D70',
+      btnLabel: st.running ? 'Detener' : 'Iniciar',
+      count: st.count,
+      last: st.last,
+      intervalLabel: this.label(st.interval),
+      showPresets: st.showPresets,
+      showChip: !st.showPresets,
+      presets: presets,
+      openPresets: () => this.setState({ showPresets: true }),
+      toggle: () => this.setState({ running: !st.running, remaining: st.interval })
+    };
+  }
+}
+</script>
+</body>
+</html>

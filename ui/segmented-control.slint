@@ -1,0 +1,91 @@
+import { Theme } from "theme.slint";
+
+export struct SegmentOption {
+    label: string,
+    value: int,
+}
+
+component Segment inherits Rectangle {
+    in property <string> label;
+    in property <bool> selected;
+    in property <bool> checkable: true;
+    in property <bool> equal-width;
+    in property <length> segment-height;
+    callback clicked();
+    height: root.segment-height;
+    min-width: root.equal-width ? 0px : 56px;
+    preferred-width: root.equal-width ? 0px : caption.preferred-width + 20px;
+    horizontal-stretch: root.equal-width ? 1 : 0;
+    border-radius: 9px;
+    background: root.selected ? Theme.surface : touch.has-hover ? #FFFFFF80 : transparent;
+    drop-shadow-color: root.selected ? #1B2D281F : transparent;
+    drop-shadow-blur: 2px;
+    drop-shadow-offset-y: 1px;
+    border-width: focus.has-focus ? 2px : 0px;
+    border-color: Theme.accent;
+    accessible-role: button;
+    accessible-label: root.label;
+    accessible-checkable: root.checkable;
+    accessible-checked: root.selected;
+    accessible-action-default => { root.clicked(); }
+    forward-focus: focus;
+    animate background { duration: 120ms; }
+
+    caption := Text {
+        text: root.label;
+        color: root.selected ? Theme.accent-soft-text : Theme.text-medium;
+        font-size: 13px;
+        font-weight: 600;
+        horizontal-alignment: center;
+        vertical-alignment: center;
+    }
+    focus := FocusScope {
+        key-pressed(event) => {
+            if event.text == " " || event.text == Key.Return {
+                root.clicked();
+                return accept;
+            }
+            reject
+        }
+    }
+    touch := TouchArea {
+        mouse-cursor: pointer;
+        clicked => { root.clicked(); }
+    }
+}
+
+// Control segmentado: opciones de valor entero y, opcionalmente, un segmento final
+// que no es una opción ("Más…").
+export component SegmentedControl inherits Rectangle {
+    in property <[SegmentOption]> options;
+    in property <int> selected;
+    in property <string> more-label;
+    // true: segmentos de igual ancho que ocupan todo el espacio (Ajustes).
+    // false: cada segmento se ajusta a su texto (contador).
+    in property <bool> equal-width: true;
+    in property <color> track: Theme.segmented-track;
+    in property <length> segment-height: 34px;
+    callback option-selected(int);
+    callback more-clicked();
+    border-radius: 12px;
+    background: root.track;
+
+    HorizontalLayout {
+        padding: 3px;
+        spacing: 4px;
+        for option in root.options: Segment {
+            label: option.label;
+            selected: option.value == root.selected;
+            equal-width: root.equal-width;
+            segment-height: root.segment-height;
+            clicked => { root.option-selected(option.value); }
+        }
+        if root.more-label != "": Segment {
+            label: root.more-label;
+            checkable: false;
+            equal-width: root.equal-width;
+            segment-height: root.segment-height;
+            clicked => { root.more-clicked(); }
+        }
+    }
+}
