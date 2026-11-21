@@ -25,6 +25,11 @@ windows-sys = { version = "0.61.2", features = ["Win32_UI_Input_KeyboardAndMouse
 [dev-dependencies]
 i-slint-backend-testing = "=1.19.0"
 
+# Sin información de depuración en las dependencias: target/ ocupa mucho menos y
+# compila más rápido. El código propio se sigue depurando igual.
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 opt-level = "s"
 lto = true
