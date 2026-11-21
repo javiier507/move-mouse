@@ -1,0 +1,4 @@
+[alias]
+# Ejecutable de Linux compatible con glibc 2.31 o posterior (Ubuntu 20.04, Debian 11,
+# Fedora 32 y siguientes). Requiere cargo-zigbuild y zig; ver README.
+portable = "zigbuild --release --target x86_64-unknown-linux-gnu.2.31"

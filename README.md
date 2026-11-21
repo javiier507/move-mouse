@@ -52,6 +52,18 @@ El ejecutable de `target/release/` es un único archivo autocontenido: la interf
 
 Rust no compila de forma cruzada sin más: el ejecutable de Windows se genera en Windows y el de macOS en macOS, con el mismo `cargo build --release`.
 
+### Ejecutable portable para Linux
+
+Un binario de Linux sólo arranca en sistemas con una glibc igual o más nueva que la del equipo donde se compiló. Compilado en Fedora 44 con `cargo build --release`, exige glibc 2.43 y no arranca, por ejemplo, en Ubuntu 24.04 ni en Debian 13. Para distribuirlo, compílalo contra glibc 2.31 con [cargo-zigbuild](https://github.com/rust-cross/cargo-zigbuild):
+
+```bash
+cargo install --locked cargo-zigbuild   # una sola vez
+python3 -m pip install --user ziglang   # una sola vez (o instala zig con el gestor de paquetes)
+cargo portable
+```
+
+`cargo portable` es un alias definido en `.cargo/config.toml`. El resultado, `target/x86_64-unknown-linux-gnu/release/move-mouse`, es igual al de `cargo build --release`, pero funciona con glibc 2.31 o posterior (Ubuntu 20.04, Debian 11, Fedora 32 y siguientes). Es un único archivo que se envía tal cual; el equipo de destino sólo necesita un escritorio Wayland o X11 con fontconfig, que cualquier distribución de escritorio trae, y el permiso de `/dev/uinput` (ver más abajo).
+
 ### Renderizado
 
 Se compila sólo el renderizador por software de Slint (`renderer-software`): para una ventana pequeña como esta basta, el ejecutable es más pequeño y no carga los controladores OpenGL, lo que deja el consumo de memoria en unos 25 MB (frente a ~95 MB con el renderizador OpenGL). Para cambiarlo, añade `renderer-femtovg` a las features de `slint` en `Cargo.toml`.
