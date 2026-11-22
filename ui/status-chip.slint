@@ -2,7 +2,7 @@ import { Theme } from "theme.slint";
 
 export enum ChipKind { idle, running, error }
 
-// Píldora de estado con punto de color.
+// Status pill with a colored dot.
 export component StatusChip inherits Rectangle {
     in property <string> text;
     in property <ChipKind> kind: ChipKind.idle;

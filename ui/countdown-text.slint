@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 
-// Inter usa cifras proporcionales y Slint no permite activar "tnum":
-// cada dígito ocupa una celda de ancho fijo para que la cuenta no cambie de ancho.
+// Inter uses proportional digits and Slint cannot enable "tnum":
+// each digit sits in a fixed-width cell so the countdown does not change width.
 component Glyph inherits Text {
     in property <length> cell;
     width: self.cell;
@@ -10,7 +10,7 @@ component Glyph inherits Text {
     font-weight: 600;
 }
 
-// Cuenta en mm:ss, o h:mm:ss a partir de una hora.
+// Countdown as mm:ss, or h:mm:ss from one hour on.
 export component CountdownText inherits Rectangle {
     in property <int> seconds;
     in property <length> font-size: 64px;
@@ -18,7 +18,7 @@ export component CountdownText inherits Rectangle {
     property <int> hours: floor(root.seconds / 3600);
     property <int> minutes: floor(mod(root.seconds, 3600) / 60);
     property <int> secs: mod(root.seconds, 60);
-    // Ancho de las cifras de Inter SemiBold con el letter-spacing de −0.03em del diseño.
+    // Width of Inter SemiBold digits at the design's −0.03em letter-spacing.
     property <length> digit: root.font-size * 0.6;
     property <length> colon: root.font-size * 0.28;
     property <string> text-value: (root.hours > 0 ? root.hours + ":" : "")

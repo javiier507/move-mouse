@@ -1,6 +1,6 @@
 # Move Mouse
 
-A Rust and [Slint](https://slint.dev/) desktop application that moves the operating-system pointer. It is the Rust version of `../move-mouse-python`: a single executable, with no interpreter. The interface is in Spanish.
+A Rust and [Slint](https://slint.dev/) desktop application that moves the operating-system pointer. It is the Rust version of `../move-mouse-python`: a single executable, with no interpreter. The interface is in English.
 
 The [Inter](https://rsms.me/inter/) font is included under the SIL Open Font License 1.1.
 

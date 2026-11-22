@@ -1,4 +1,4 @@
-//! Mouse relativo de Linux mediante uinput: funciona en Wayland y en X11.
+//! Relative Linux mouse through uinput: it works on Wayland and on X11.
 
 use evdev::uinput::VirtualDevice;
 use evdev::{AttributeSet, BusType, EventType, InputEvent, InputId, KeyCode, RelativeAxisCode};
@@ -10,8 +10,8 @@ pub struct UInputMouse {
 }
 
 impl UInputMouse {
-    /// Sólo se anuncia el botón izquierdo para que libinput lo reconozca como mouse;
-    /// nunca se pulsa.
+    /// Only the left button is advertised so libinput recognizes it as a mouse;
+    /// it is never pressed.
     pub fn new() -> std::io::Result<Self> {
         let device = VirtualDevice::builder()?
             .name("Move Mouse virtual pointer")
@@ -22,7 +22,9 @@ impl UInputMouse {
                 RelativeAxisCode::REL_Y,
             ]))?
             .build()?;
-        Ok(Self { device: Some(device) })
+        Ok(Self {
+            device: Some(device),
+        })
     }
 }
 
@@ -35,18 +37,22 @@ impl MouseBackend for UInputMouse {
         let device = self
             .device
             .as_mut()
-            .ok_or_else(|| MouseError::new("El dispositivo de entrada está cerrado."))?;
-        // emit() añade el SYN_REPORT final.
+            .ok_or_else(|| MouseError::new("The input device is closed."))?;
+        // emit() appends the final SYN_REPORT.
         device
             .emit(&[
                 InputEvent::new(EventType::RELATIVE.0, RelativeAxisCode::REL_X.0, dx),
                 InputEvent::new(EventType::RELATIVE.0, RelativeAxisCode::REL_Y.0, dy),
             ])
-            .map_err(|error| MouseError::new(format!("No se pudo enviar el movimiento al sistema: {error}")))
+            .map_err(|error| {
+                MouseError::new(format!(
+                    "Could not send the movement to the system: {error}"
+                ))
+            })
     }
 
     fn close(&mut self) {
-        // Al cerrar el descriptor, el núcleo destruye el dispositivo virtual.
+        // Closing the descriptor makes the kernel destroy the virtual device.
         self.device = None;
     }
 }
@@ -61,11 +67,11 @@ mod tests {
             .contains("Move Mouse virtual pointer")
     }
 
-    /// Usa el /dev/uinput real pero no mueve el puntero: `cargo test -- --ignored`.
+    /// Uses the real /dev/uinput but does not move the pointer: `cargo test -- --ignored`.
     #[test]
-    #[ignore = "necesita acceso a /dev/uinput"]
+    #[ignore = "needs access to /dev/uinput"]
     fn creates_and_releases_virtual_device() {
-        let mut mouse = UInputMouse::new().expect("sin acceso a /dev/uinput");
+        let mut mouse = UInputMouse::new().expect("no access to /dev/uinput");
         assert!(registered());
         mouse.close();
         mouse.close();

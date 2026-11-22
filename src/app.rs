@@ -1,5 +1,5 @@
-//! Estado de la aplicación: une el ciclo, el dispositivo y los ajustes con lo que
-//! muestra la ventana. No depende de Slint, así que se prueba sin interfaz.
+//! Application state: joins the cycle, the device, and the settings with what
+//! the window shows. It does not depend on Slint, so it is tested without a UI.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -10,7 +10,7 @@ use crate::logging;
 use crate::mouse::{Backend, MouseError};
 use crate::settings::Settings;
 
-/// Propiedades de `AppWindow` que controla la aplicación.
+/// `AppWindow` properties controlled by the application.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ViewState {
     pub interval: u32,
@@ -41,13 +41,13 @@ impl Default for ViewState {
             interval_label: "30 s".into(),
             running: false,
             has_error: false,
-            status: "Detenido".into(),
+            status: "Stopped".into(),
             countdown: "00:30".into(),
             remaining: 30,
             progress: 0.0,
             movement_count: 0,
             last_movement: String::new(),
-            backend_label: "Control local del sistema".into(),
+            backend_label: "Local system control".into(),
             notice: String::new(),
             idle_only: true,
             idle_available: false,
@@ -60,21 +60,21 @@ impl Default for ViewState {
     }
 }
 
-/// Instrucciones para el usuario cuando no se puede controlar el puntero:
-/// (texto, comando o regla que se puede copiar).
+/// Instructions for the user when the pointer cannot be controlled:
+/// (text, and a command or rule that can be copied).
 pub fn permission_help() -> (&'static str, &'static str) {
     if cfg!(target_os = "linux") {
         (
-            "Un administrador puede dar acceso a tu usuario con esta regla de udev y \
-             reiniciando el equipo. Si /dev/uinput no existe, antes debe ejecutar \
-             «sudo modprobe uinput». No ejecutes Move Mouse con sudo.",
+            "An administrator can give your user access with this udev rule and \
+             by rebooting. If /dev/uinput does not exist, they must first run \
+             \"sudo modprobe uinput\". Do not run Move Mouse with sudo.",
             "# /etc/udev/rules.d/70-move-mouse-uinput.rules\n\
              SUBSYSTEM==\"misc\", KERNEL==\"uinput\", TAG+=\"uaccess\", OPTIONS+=\"static_node=uinput\"",
         )
     } else if cfg!(target_os = "macos") {
         (
-            "Autoriza Move Mouse en Ajustes del Sistema → Privacidad y seguridad → \
-             Accesibilidad y vuelve a intentarlo.",
+            "Allow Move Mouse in System Settings → Privacy & Security → \
+             Accessibility, then try again.",
             "",
         )
     } else {
@@ -82,14 +82,14 @@ pub fn permission_help() -> (&'static str, &'static str) {
     }
 }
 
-/// Lo que la aplicación necesita del sistema; las pruebas lo sustituyen.
+/// What the application needs from the system; tests replace it.
 pub struct Deps {
     pub settings: Settings,
     pub idle: Option<IdleFn>,
     pub create_backend: Box<dyn FnMut() -> Result<Backend, MouseError>>,
     pub save: Box<dyn FnMut(&Settings) -> bool>,
     pub clock: Clock,
-    /// Hora local actual como `HH:MM:SS`.
+    /// Current local time as `HH:MM:SS`.
     pub time_label: Box<dyn Fn() -> String>,
 }
 
@@ -125,7 +125,7 @@ impl Application {
         let move_backend = backend.clone();
         let move_fn = Box::new(move |dx, dy| match move_backend.borrow_mut().as_mut() {
             Some(backend) => backend.move_by(dx, dy),
-            None => Err(MouseError::new("No hay un dispositivo de entrada disponible.")),
+            None => Err(MouseError::new("No input device is available.")),
         });
         let idle_available = deps.idle.is_some();
         let settings = deps.settings;
@@ -136,7 +136,7 @@ impl Application {
             idle_only: settings.idle_only,
         };
         let cycle = MouseCycle::new(move_fn, options, deps.clock, deps.idle)
-            .expect("los ajustes cargados ya están validados");
+            .expect("loaded settings are already validated");
         let (help_text, help_command) = permission_help();
         let mut app = Self {
             view: ViewState {
@@ -177,13 +177,13 @@ impl Application {
         self.view.skipped_notice = false;
         if self.cycle.running() {
             self.cycle.stop();
-            self.view.status = "Detenido".into();
+            self.view.status = "Stopped".into();
             self.view.notice.clear();
         } else if let Err(error) = self.start() {
             self.show_error(&error);
         } else {
             self.view.has_error = false;
-            self.view.status = "En marcha".into();
+            self.view.status = "Running".into();
             self.view.notice.clear();
         }
         self.refresh();
@@ -239,7 +239,8 @@ impl Application {
 
     fn save(&mut self) {
         if !(self.save)(&self.settings) {
-            self.view.notice = "Ajuste aplicado; no se pudo guardar para la próxima sesión.".into();
+            self.view.notice =
+                "Setting applied; it could not be saved for the next session.".into();
         } else if !self.view.has_error {
             self.view.notice.clear();
         }
@@ -252,10 +253,10 @@ impl Application {
     }
 
     fn show_error(&mut self, error: &MouseError) {
-        logging::error(&format!("Error al controlar el mouse: {error}"));
+        logging::error(&format!("Error controlling the mouse: {error}"));
         self.cycle.stop();
         self.view.has_error = true;
-        self.view.status = "Sin acceso al mouse".into();
+        self.view.status = "No mouse access".into();
         self.view.notice = error.to_string();
         self.release_backend();
         self.refresh();
@@ -268,7 +269,7 @@ impl Application {
                 self.view.skipped_notice = false;
             }
             Ok(TickResult::Skipped) => {
-                logging::info("Movimiento omitido: hubo actividad del usuario en el intervalo");
+                logging::info("Movement skipped: the user was active during the interval");
                 self.view.skipped_notice = true;
             }
             Ok(TickResult::None) => {}
@@ -285,7 +286,7 @@ impl Application {
         self.view.movement_count = self.cycle.count();
     }
 
-    /// Detiene el ciclo (completando una vuelta pendiente) y libera el dispositivo.
+    /// Stops the cycle (finishing a pending return) and releases the device.
     pub fn close(&mut self) {
         self.cycle.stop();
         self.release_backend();
@@ -407,7 +408,13 @@ pub(crate) mod tests {
         assert_eq!(app.view().interval, 1);
         assert_eq!(app.view().countdown, "00:01");
         assert_eq!(app.view().interval_label, "1 s");
-        assert_eq!(*h.saved.borrow(), [Settings { interval: 1, ..Settings::default() }]);
+        assert_eq!(
+            *h.saved.borrow(),
+            [Settings {
+                interval: 1,
+                ..Settings::default()
+            }]
+        );
     }
 
     #[test]
@@ -436,19 +443,32 @@ pub(crate) mod tests {
         assert_eq!(app.cycle().distance(), 15);
         assert!(!app.cycle().return_to_origin());
         let view = app.view();
-        assert_eq!((view.idle_only, view.distance, view.return_to_origin), (false, 15, false));
+        assert_eq!(
+            (view.idle_only, view.distance, view.return_to_origin),
+            (false, 15, false)
+        );
         let saved = h.saved.borrow();
         assert_eq!(saved.len(), 3);
         assert_eq!(
             saved[2],
-            Settings { interval: 30, idle_only: false, distance: 15, return_to_origin: false }
+            Settings {
+                interval: 30,
+                idle_only: false,
+                distance: 15,
+                return_to_origin: false
+            }
         );
     }
 
     #[test]
     fn loaded_settings_configure_cycle() {
         let h = Harness::new();
-        let saved = Settings { interval: 45, idle_only: false, distance: 3, return_to_origin: false };
+        let saved = Settings {
+            interval: 45,
+            idle_only: false,
+            distance: 3,
+            return_to_origin: false,
+        };
         let app = Application::new(h.deps(saved, false));
         assert_eq!(app.cycle().interval(), 45);
         assert_eq!(app.cycle().distance(), 3);
@@ -486,13 +506,13 @@ pub(crate) mod tests {
     fn status_and_notice_on_start_and_stop() {
         let h = Harness::new();
         let mut app = h.app();
-        assert_eq!(app.view().status, "Detenido");
+        assert_eq!(app.view().status, "Stopped");
         assert_eq!(app.view().interval_label, "30 s");
         app.toggle();
-        assert_eq!(app.view().status, "En marcha");
+        assert_eq!(app.view().status, "Running");
         assert_eq!(app.view().notice, "");
         app.toggle();
-        assert_eq!(app.view().status, "Detenido");
+        assert_eq!(app.view().status, "Stopped");
         assert_eq!(app.view().notice, "");
     }
 
@@ -523,12 +543,12 @@ pub(crate) mod tests {
     fn initialization_error_stays_stopped_and_can_retry() {
         let h = Harness::new();
         let mut app = h.app();
-        *h.factory_error.borrow_mut() = Some("Sin permiso".into());
+        *h.factory_error.borrow_mut() = Some("Permission denied".into());
         app.toggle();
         assert!(!app.view().running);
         assert!(app.view().has_error);
-        assert_eq!(app.view().status, "Sin acceso al mouse");
-        assert_eq!(app.view().notice, "Sin permiso");
+        assert_eq!(app.view().status, "No mouse access");
+        assert_eq!(app.view().notice, "Permission denied");
         *h.factory_error.borrow_mut() = None;
         app.toggle();
         assert!(app.view().running);
@@ -541,11 +561,11 @@ pub(crate) mod tests {
         let h = Harness::new();
         let mut app = h.app();
         app.toggle();
-        h.backend.log.borrow_mut().fail = Some("Dispositivo desconectado".into());
+        h.backend.log.borrow_mut().fail = Some("Device disconnected".into());
         h.advance(&mut app, 30.0);
         assert!(!app.view().running);
         assert!(app.view().has_error);
-        assert_eq!(app.view().notice, "Dispositivo desconectado");
+        assert_eq!(app.view().notice, "Device disconnected");
         assert_eq!(app.view().movement_count, 0);
         assert_eq!(h.closes(), 1);
         assert!(!app.has_backend());
@@ -560,6 +580,6 @@ pub(crate) mod tests {
         app.set_interval(60);
         assert!(app.view().running);
         assert_eq!(app.view().countdown, "01:00");
-        assert!(app.view().notice.contains("no se pudo guardar"));
+        assert!(app.view().notice.contains("could not be saved"));
     }
 }

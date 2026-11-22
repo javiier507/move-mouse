@@ -8,7 +8,7 @@ import { SegmentedControl } from "segmented-control.slint";
 import { RangeSlider } from "range-slider.slint";
 import { SettingsDivider, SettingsSection, SettingsToggleRow } from "settings-section.slint";
 
-// Vista secundaria de Ajustes. Sólo contiene parámetros que ya existen en la aplicación.
+// Secondary Settings view. It only contains settings that already exist in the application.
 export component SettingsPage inherits Rectangle {
     in property <int> interval: 30;
     in property <bool> running;
@@ -51,12 +51,12 @@ export component SettingsPage inherits Rectangle {
                 spacing: 6px;
                 IconButton {
                     icon: @image-url("../assets/icons/chevron-left.svg");
-                    label: "Volver al contador";
+                    label: "Back to the counter";
                     icon-color: Theme.text-strong;
                     clicked => { root.back-requested(); }
                 }
                 Text {
-                    text: "Ajustes";
+                    text: "Settings";
                     font-size: 17px;
                     font-weight: 600;
                     color: Theme.text;
@@ -78,7 +78,7 @@ export component SettingsPage inherits Rectangle {
                     spacing: 20px;
                     alignment: start;
 
-                    // Ciclo en vivo: sustituye al botón compartido entre pestañas.
+                    // Live cycle: replaces the button that used to be shared between tabs.
                     Rectangle {
                         border-radius: Theme.radius-button;
                         background: Theme.surface;
@@ -110,8 +110,8 @@ export component SettingsPage inherits Rectangle {
                                 }
                                 Text {
                                     text: root.skipped-notice
-                                        ? "Último omitido por uso"
-                                        : root.movement-count + (root.movement-count == 1 ? " movimiento" : " movimientos");
+                                        ? "Last one skipped because you were active"
+                                        : root.movement-count + (root.movement-count == 1 ? " movement" : " movements");
                                     overflow: elide;
                                     font-size: 12px;
                                     color: Theme.text-secondary;
@@ -124,7 +124,7 @@ export component SettingsPage inherits Rectangle {
                                     border-radius: Theme.radius-control;
                                     font-size: 13px;
                                     horizontal-padding: 14px;
-                                    label: root.has-error ? "Reintentar" : root.running ? "Detener" : "Iniciar";
+                                    label: root.has-error ? "Retry" : root.running ? "Stop" : "Start";
                                     kind: root.running ? ButtonKind.stop : ButtonKind.accent;
                                     clicked => { root.toggle-requested(); }
                                 }
@@ -133,8 +133,8 @@ export component SettingsPage inherits Rectangle {
                     }
 
                     SettingsSection {
-                        title: "INTERVALO";
-                        note: "De 1 segundo a 1 hora. Cambiarlo reinicia la cuenta.";
+                        title: "INTERVAL";
+                        note: "From 1 second to 1 hour. Changing it restarts the countdown.";
                         VerticalLayout {
                             padding-top: 14px;
                             padding-bottom: 14px;
@@ -159,7 +159,7 @@ export component SettingsPage inherits Rectangle {
                             padding-right: 16px;
                             spacing: 12px;
                             Text {
-                                text: "Personalizado";
+                                text: "Custom";
                                 font-size: 14px;
                                 font-weight: 500;
                                 color: Theme.text;
@@ -174,12 +174,12 @@ export component SettingsPage inherits Rectangle {
                     }
 
                     SettingsSection {
-                        title: "MOVIMIENTO";
+                        title: "MOVEMENT";
                         SettingsToggleRow {
-                            title: "Solo si estoy inactivo";
+                            title: "Only when I am idle";
                             description: root.idle-available
-                                ? "No mueve el puntero mientras lo estás usando"
-                                : "No disponible en este escritorio";
+                                ? "Does not move the pointer while you are using it"
+                                : "Not available on this desktop";
                             checked: root.idle-available && root.idle-only;
                             enabled: root.idle-available;
                             toggled(value) => { root.idle-only-changed(value); }
@@ -193,7 +193,7 @@ export component SettingsPage inherits Rectangle {
                             spacing: 10px;
                             HorizontalLayout {
                                 Text {
-                                    text: "Distancia";
+                                    text: "Distance";
                                     font-size: 14px;
                                     font-weight: 500;
                                     color: Theme.text;
@@ -211,18 +211,18 @@ export component SettingsPage inherits Rectangle {
                                 value: root.distance;
                                 minimum: 1;
                                 maximum: 20;
-                                label: "Distancia en píxeles";
+                                label: "Distance in pixels";
                                 value-committed(value) => { root.distance-changed(value); }
                             }
                             HorizontalLayout {
                                 Text {
-                                    text: "Sutil";
+                                    text: "Subtle";
                                     font-size: 11px;
                                     color: Theme.text-secondary;
                                     horizontal-stretch: 1;
                                 }
                                 Text {
-                                    text: "Visible";
+                                    text: "Noticeable";
                                     font-size: 11px;
                                     color: Theme.text-secondary;
                                 }
@@ -230,17 +230,17 @@ export component SettingsPage inherits Rectangle {
                         }
                         SettingsDivider { }
                         SettingsToggleRow {
-                            title: "Volver al punto de origen";
-                            description: "Ida y vuelta: el puntero no se desplaza";
+                            title: "Return to the starting point";
+                            description: "Out and back: the pointer does not drift";
                             checked: root.return-to-origin;
                             toggled(value) => { root.return-to-origin-changed(value); }
                         }
                     }
 
-                    // Añadir aquí nuevas SettingsSection: el ScrollView evita agrandar la ventana.
+                    // Add new SettingsSection blocks here: the ScrollView keeps the window from growing.
 
                     Text {
-                        text: "Los cambios se aplican al instante y se guardan solos.";
+                        text: "Changes apply immediately and are saved on their own.";
                         font-size: 12px;
                         color: Theme.text-secondary;
                         horizontal-alignment: center;

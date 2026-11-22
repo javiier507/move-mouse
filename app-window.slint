@@ -14,27 +14,27 @@ export component AppWindow inherits Window {
     background: Theme.background;
     default-font-family: "Inter";
     default-font-size: 14px;
-    // No se persiste: cada apertura comienza en el contador.
+    // Not persisted: every launch starts on the counter.
     in-out property <bool> settings-open: false;
     in-out property <int> interval: 30;
     in property <string> interval-label: "30 s";
     in property <bool> running: false;
     in property <bool> has-error: false;
-    in property <string> status: "Detenido";
+    in property <string> status: "Stopped";
     in property <string> countdown: "00:30";
     in property <int> remaining: 30;
     in property <float> progress: 0;
     in property <int> movement-count: 0;
     in property <string> last-movement: "";
-    in property <string> backend-label: "Control local del sistema";
+    in property <string> backend-label: "Local system control";
     in property <string> notice: "";
     in-out property <bool> idle-only: true;
     in property <bool> idle-available: false;
     in-out property <int> distance: 8;
     in-out property <bool> return-to-origin: true;
-    // Se omitió el último movimiento porque el usuario estaba usando el equipo.
+    // The last movement was skipped because the user was using the computer.
     in property <bool> skipped-notice: false;
-    // Instrucciones para el usuario cuando no se puede controlar el puntero.
+    // Instructions shown when the pointer cannot be controlled.
     in property <string> help-text;
     in property <string> help-command;
     callback toggle-requested();

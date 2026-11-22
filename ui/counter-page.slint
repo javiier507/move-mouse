@@ -6,7 +6,7 @@ import { ProgressRing } from "progress-ring.slint";
 import { SegmentedControl, SegmentOption } from "segmented-control.slint";
 import { ChipKind, StatusChip } from "status-chip.slint";
 
-// Píldora "Cada 30 s ▾" que despliega los intervalos rápidos.
+// "Every 30 s ▾" pill that opens the quick intervals.
 component IntervalPill inherits Rectangle {
     in property <string> interval-label;
     callback clicked();
@@ -16,7 +16,7 @@ component IntervalPill inherits Rectangle {
     border-color: focus.has-focus ? Theme.accent : Theme.control-border;
     background: touch.has-hover ? Theme.subtle : Theme.surface;
     accessible-role: button;
-    accessible-label: "Cambiar intervalo, cada " + root.interval-label;
+    accessible-label: "Change interval, every " + root.interval-label;
     accessible-action-default => { root.clicked(); }
     forward-focus: focus;
 
@@ -25,7 +25,7 @@ component IntervalPill inherits Rectangle {
         padding-right: 12px;
         spacing: 6px;
         Text {
-            text: "Cada " + root.interval-label;
+            text: "Every " + root.interval-label;
             font-size: 13px;
             font-weight: 500;
             color: Theme.text-strong;
@@ -56,8 +56,8 @@ component IntervalPill inherits Rectangle {
     }
 }
 
-// Tarjeta de aviso cuando no se puede controlar el puntero. «Ver instrucciones»
-// despliega dentro de la tarjeta los pasos para dar acceso (si los hay).
+// Warning card shown when the pointer cannot be controlled. "Show instructions"
+// expands the access steps inside the card, when there are any.
 component ErrorCard inherits Rectangle {
     in property <string> message;
     in property <string> help-text;
@@ -68,7 +68,7 @@ component ErrorCard inherits Rectangle {
     border-width: 1px;
     border-color: Theme.warning-border;
     accessible-role: text;
-    accessible-label: "No se puede mover el puntero. " + root.message;
+    accessible-label: "Cannot move the pointer. " + root.message;
 
     HorizontalLayout {
         padding-top: 14px;
@@ -95,7 +95,7 @@ component ErrorCard inherits Rectangle {
             spacing: 4px;
             horizontal-stretch: 1;
             Text {
-                text: "No se puede mover el puntero";
+                text: "Cannot move the pointer";
                 font-size: 14px;
                 font-weight: 600;
                 color: Theme.text;
@@ -113,7 +113,7 @@ component ErrorCard inherits Rectangle {
                 color: Theme.text-medium;
                 wrap: word-wrap;
             }
-            // Se puede seleccionar y copiar.
+            // The text can be selected and copied.
             if root.help-open && root.help-command != "": Rectangle {
                 border-radius: 6px;
                 background: Theme.code-background;
@@ -128,7 +128,7 @@ component ErrorCard inherits Rectangle {
                         color: Theme.text;
                         selection-background-color: Theme.warning-border;
                         selection-foreground-color: Theme.text;
-                        accessible-label: "Regla para copiar";
+                        accessible-label: "Rule to copy";
                     }
                 }
             }
@@ -136,12 +136,12 @@ component ErrorCard inherits Rectangle {
                 alignment: start;
                 padding-top: 2px;
                 link := Text {
-                    text: root.help-open ? "Ocultar instrucciones" : "Ver instrucciones";
+                    text: root.help-open ? "Hide instructions" : "Show instructions";
                     font-size: 12px;
                     font-weight: 600;
                     color: link-touch.has-hover ? #6E3018 : Theme.warning-text;
                     accessible-role: button;
-                    accessible-label: root.help-open ? "Ocultar instrucciones de permisos" : "Ver instrucciones de permisos";
+                    accessible-label: root.help-open ? "Hide permission instructions" : "Show permission instructions";
                     accessible-action-default => { root.help-open = !root.help-open; }
                     link-touch := TouchArea {
                         mouse-cursor: pointer;
@@ -172,9 +172,9 @@ export component CounterPage inherits Rectangle {
     callback toggle-requested();
     callback interval-selected(int);
     callback settings-requested();
-    // El selector rápido sustituye a la píldora mientras está abierto.
+    // The quick picker replaces the pill while it is open.
     property <bool> presets-open: false;
-    // Instrucciones desplegadas en la tarjeta de error; ocultan el anillo para que quepan.
+    // Instructions expanded in the error card; they hide the ring so they fit.
     property <bool> help-open: false;
     changed has-error => { root.help-open = false; }
     background: Theme.background;
@@ -196,7 +196,7 @@ export component CounterPage inherits Rectangle {
             padding-right: 24px;
             padding-bottom: 16px;
 
-            // Cabecera
+            // Header
             HorizontalLayout {
                 height: Theme.touch-target;
                 spacing: 10px;
@@ -224,12 +224,12 @@ export component CounterPage inherits Rectangle {
                 }
                 IconButton {
                     icon: @image-url("../assets/icons/gear.svg");
-                    label: "Ajustes";
+                    label: "Settings";
                     clicked => { root.settings-requested(); }
                 }
             }
 
-            // Centro
+            // Center
             VerticalLayout {
                 vertical-stretch: 1;
                 alignment: center;
@@ -250,11 +250,11 @@ export component CounterPage inherits Rectangle {
                             }
                             CountdownText {
                                 seconds: root.remaining;
-                                // h:mm:ss no cabe a 64 px dentro del anillo.
+                                // h:mm:ss does not fit at 64 px inside the ring.
                                 font-size: root.remaining >= 3600 ? 52px : 64px;
                             }
                             Text {
-                                text: root.running ? "para el próximo movimiento" : "intervalo entre movimientos";
+                                text: root.running ? "until the next movement" : "interval between movements";
                                 font-size: 13px;
                                 color: Theme.text-secondary;
                                 horizontal-alignment: center;
@@ -313,7 +313,7 @@ export component CounterPage inherits Rectangle {
                                 { label: "2 min", value: 120 },
                             ];
                             selected: root.interval;
-                            more-label: "Más…";
+                            more-label: "More…";
                             equal-width: false;
                             track: Theme.segmented-track-strong;
                             option-selected(value) => {
@@ -340,7 +340,7 @@ export component CounterPage inherits Rectangle {
                             color: Theme.text;
                         }
                         Text {
-                            text: root.movement-count == 1 ? "movimiento" : "movimientos";
+                            text: root.movement-count == 1 ? "movement" : "movements";
                             font-size: 12px;
                             color: Theme.text-secondary;
                         }
@@ -354,7 +354,7 @@ export component CounterPage inherits Rectangle {
                         }
                     }
                     Text {
-                        text: root.skipped-notice ? "Omitido: estabas usando el equipo" : "Último: " + root.last-movement;
+                        text: root.skipped-notice ? "Skipped: you were using the computer" : "Last: " + root.last-movement;
                         font-size: 12px;
                         color: Theme.text-secondary;
                     }
@@ -362,8 +362,8 @@ export component CounterPage inherits Rectangle {
 
                 if !root.has-error && root.movement-count == 0: Text {
                     text: root.skipped-notice
-                        ? "Omitido: estabas usando el equipo."
-                        : "El primer movimiento llega al completar el intervalo.";
+                        ? "Skipped: you were using the computer."
+                        : "The first movement happens when the interval ends.";
                     font-size: 12px;
                     color: Theme.text-secondary;
                     horizontal-alignment: center;
@@ -380,7 +380,7 @@ export component CounterPage inherits Rectangle {
             }
 
             ActionButton {
-                label: root.has-error ? "Reintentar" : root.running ? "Detener" : "Iniciar";
+                label: root.has-error ? "Retry" : root.running ? "Stop" : "Start";
                 icon: root.has-error ? @image-url("../assets/icons/refresh.svg")
                     : root.running ? @image-url("../assets/icons/stop.svg")
                     : @image-url("../assets/icons/play.svg");
@@ -390,7 +390,7 @@ export component CounterPage inherits Rectangle {
             }
 
             Text {
-                text: root.backend-label + " · Sin clics · Se detiene al cerrar";
+                text: root.backend-label + " · No clicks · Stops when closed";
                 font-size: 11px;
                 color: Theme.text-secondary;
                 horizontal-alignment: center;

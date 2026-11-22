@@ -1,6 +1,6 @@
-//! Estado de la ventana con el backend de pruebas de Slint: no abre ventanas ni
-//! necesita sesión gráfica. El backend sólo se puede iniciar una vez por proceso,
-//! así que todos los escenarios están en un único #[test].
+//! Window state with Slint's testing backend: it opens no windows and
+//! needs no graphical session. The backend can be started only once per process,
+//! so every scenario lives in a single #[test].
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -75,7 +75,15 @@ impl Fixture {
         let window = AppWindow::new().unwrap();
         let app: SharedApp = Rc::new(RefCell::new(Application::new(deps)));
         ui::bind(&window, &app);
-        Self { window, app, now, idle, log, saved, factory_error }
+        Self {
+            window,
+            app,
+            now,
+            idle,
+            log,
+            saved,
+            factory_error,
+        }
     }
 
     fn advance(&self, seconds: f64) {
@@ -99,7 +107,7 @@ fn counter_is_default_even_after_reopening() {
 fn initial_state_is_stopped() {
     let f = Fixture::new();
     assert!(!f.window.get_running());
-    assert_eq!(f.window.get_status(), "Detenido");
+    assert_eq!(f.window.get_status(), "Stopped");
     assert_eq!(f.window.get_countdown(), "00:30");
     assert_eq!(f.window.get_remaining(), 30);
     assert_eq!(f.window.get_interval_label(), "30 s");
@@ -128,7 +136,13 @@ fn settings_apply_to_counter_and_stop_is_available() {
     assert_eq!(f.window.get_interval(), 15);
     assert_eq!(f.window.get_interval_label(), "15 s");
     assert_eq!(f.window.get_countdown(), "00:15");
-    assert_eq!(*f.saved.borrow(), [Settings { interval: 15, ..Settings::default() }]);
+    assert_eq!(
+        *f.saved.borrow(),
+        [Settings {
+            interval: 15,
+            ..Settings::default()
+        }]
+    );
     f.window.set_settings_open(false);
     assert_eq!(f.window.get_countdown(), "00:15");
     f.window.set_settings_open(true);
@@ -167,10 +181,10 @@ fn skipped_notice_reaches_window() {
 
 fn error_state_shows_help_and_can_retry() {
     let f = Fixture::new();
-    *f.factory_error.borrow_mut() = Some("Sin permiso".into());
+    *f.factory_error.borrow_mut() = Some("Permission denied".into());
     f.window.invoke_toggle_requested();
     assert!(f.window.get_has_error());
-    assert_eq!(f.window.get_notice(), "Sin permiso");
+    assert_eq!(f.window.get_notice(), "Permission denied");
     assert!(!f.window.get_help_text().contains("README"));
     *f.factory_error.borrow_mut() = None;
     f.window.invoke_toggle_requested();

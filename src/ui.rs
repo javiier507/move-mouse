@@ -1,4 +1,4 @@
-//! Ventana Slint: vuelca el estado de la aplicación y conecta los callbacks.
+//! Slint window: pushes application state and wires the callbacks.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -12,7 +12,7 @@ slint::include_modules!();
 
 pub type SharedApp = Rc<RefCell<Application>>;
 
-/// El temporizador revisa el ciclo cada 100 ms; no hay esperas en el hilo de la UI.
+/// The timer checks the cycle every 100 ms; the UI thread never blocks on a wait.
 const TICK: Duration = Duration::from_millis(100);
 
 pub fn render(window: &AppWindow, view: &ViewState) {
@@ -37,7 +37,7 @@ pub fn render(window: &AppWindow, view: &ViewState) {
     window.set_help_command(view.help_command.as_str().into());
 }
 
-/// Ejecuta una acción sobre la aplicación y refleja el resultado en la ventana.
+/// Runs an action on the application and reflects the result in the window.
 fn handler<A: 'static>(
     window: &AppWindow,
     app: &SharedApp,
@@ -56,9 +56,13 @@ fn handler<A: 'static>(
 pub fn bind(window: &AppWindow, app: &SharedApp) {
     let toggle = handler(window, app, |app, ()| app.toggle());
     window.on_toggle_requested(move || toggle(()));
-    window.on_interval_selected(handler(window, app, |app, value: i32| app.set_interval(value.into())));
+    window.on_interval_selected(handler(window, app, |app, value: i32| {
+        app.set_interval(value.into())
+    }));
     window.on_idle_only_changed(handler(window, app, Application::set_idle_only));
-    window.on_distance_changed(handler(window, app, |app, value: i32| app.set_distance(value.into())));
+    window.on_distance_changed(handler(window, app, |app, value: i32| {
+        app.set_distance(value.into())
+    }));
     window.on_return_to_origin_changed(handler(window, app, Application::set_return_to_origin));
     render(window, app.borrow().view());
 }
@@ -85,7 +89,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     }
 
     let result = window.run();
-    // Cerrar la ventana detiene el ciclo y libera el dispositivo.
+    // Closing the window stops the cycle and releases the device.
     timer.stop();
     app.borrow_mut().close();
     result

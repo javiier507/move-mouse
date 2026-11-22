@@ -54,14 +54,14 @@ component Segment inherits Rectangle {
     }
 }
 
-// Control segmentado: opciones de valor entero y, opcionalmente, un segmento final
-// que no es una opción ("Más…").
+// Segmented control: integer options and, optionally, a trailing segment
+// that is not an option ("More…").
 export component SegmentedControl inherits Rectangle {
     in property <[SegmentOption]> options;
     in property <int> selected;
     in property <string> more-label;
-    // true: segmentos de igual ancho que ocupan todo el espacio (Ajustes).
-    // false: cada segmento se ajusta a su texto (contador).
+    // true: equal-width segments that fill the available space (Settings).
+    // false: each segment sizes to its text (counter).
     in property <bool> equal-width: true;
     in property <color> track: Theme.segmented-track;
     in property <length> segment-height: 34px;

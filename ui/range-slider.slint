@@ -1,8 +1,8 @@
 import { Theme } from "theme.slint";
 
-// Deslizador de enteros con el aspecto del diseño (pista de 4 px y tirador de 20 px).
-// Durante el arrastre sólo cambia `display-value`; value-committed se emite al soltar
-// o con el teclado (←/→, Inicio/Fin), para no guardar los ajustes en cada píxel.
+// Integer slider matching the design (4 px track and 20 px thumb).
+// While dragging, only `display-value` changes; value-committed fires on release
+// or from the keyboard (←/→, Home/End), so settings are not saved on every pixel.
 export component RangeSlider inherits Rectangle {
     in property <int> value;
     in property <int> minimum: 0;
@@ -40,7 +40,7 @@ export component RangeSlider inherits Rectangle {
         }
     }
 
-    // Pista y relleno
+    // Track and fill
     Rectangle {
         y: (parent.height - self.height) / 2;
         height: 4px;

@@ -1,4 +1,4 @@
-//! Lógica del ciclo, independiente de la interfaz y del dispositivo de entrada.
+//! Cycle logic, independent of the interface and the input device.
 
 use std::fmt;
 use std::time::Instant;
@@ -13,23 +13,23 @@ pub const MIN_DISTANCE: u32 = 1;
 pub const MAX_DISTANCE: u32 = 20;
 pub const DEFAULT_DISTANCE: u32 = 8;
 
-/// Margen para la inactividad: nuestro propio movimiento reinicia el contador del
-/// sistema, así que sin uso real la inactividad al vencer el plazo ronda el intervalo.
+/// Idle margin: our own movement resets the system counter, so with no real
+/// use the idle time when the deadline expires is about the interval.
 pub const IDLE_TOLERANCE: f64 = 1.0;
 
-/// Pausa entre la ida y la vuelta. Si se envían seguidas, el compositor las procesa
-/// antes de redibujar y el puntero no llega a verse moverse.
+/// Pause between the outward move and the return. Sent back to back, the compositor
+/// processes them before redrawing and the pointer never appears to move.
 pub const RETURN_DELAY: f64 = 0.25;
 
-/// Segundos de un reloj monotónico.
+/// Seconds from a monotonic clock.
 pub type Clock = Box<dyn Fn() -> f64>;
-/// Envía un desplazamiento relativo al puntero.
+/// Sends a relative pointer movement.
 pub type MoveFn = Box<dyn FnMut(i32, i32) -> Result<(), MouseError>>;
-/// Segundos desde la última entrada del usuario, o `None` si no se sabe.
+/// Seconds since the user's last input, or `None` if it is unknown.
 pub type IdleFn = Box<dyn FnMut() -> Option<f64>>;
 
-/// Reloj monotónico real. `Instant` no avanza durante la suspensión, igual que
-/// `time.monotonic` en Linux.
+/// Real monotonic clock. `Instant` does not advance during suspend, like
+/// `time.monotonic` on Linux.
 pub fn monotonic_clock() -> Clock {
     let start = Instant::now();
     Box::new(move || start.elapsed().as_secs_f64())
@@ -50,7 +50,9 @@ pub fn validate_interval(value: i64) -> Result<u32, InvalidValue> {
     if (MIN_INTERVAL as i64..=MAX_INTERVAL as i64).contains(&value) {
         Ok(value as u32)
     } else {
-        Err(InvalidValue("El intervalo debe ser un entero entre 1 y 3600 segundos."))
+        Err(InvalidValue(
+            "The interval must be an integer between 1 and 3600 seconds.",
+        ))
     }
 }
 
@@ -58,16 +60,18 @@ pub fn validate_distance(value: i64) -> Result<u32, InvalidValue> {
     if (MIN_DISTANCE as i64..=MAX_DISTANCE as i64).contains(&value) {
         Ok(value as u32)
     } else {
-        Err(InvalidValue("La distancia debe ser un entero entre 1 y 20 píxeles."))
+        Err(InvalidValue(
+            "The distance must be an integer between 1 and 20 pixels.",
+        ))
     }
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum TickResult {
-    /// Aún no vence el plazo, o el ciclo está detenido.
+    /// The deadline has not expired yet, or the cycle is stopped.
     None,
     Moved,
-    /// Omitido porque el usuario estaba usando el equipo.
+    /// Skipped because the user was using the computer.
     Skipped,
 }
 
@@ -100,7 +104,7 @@ pub struct MouseCycle {
     clock: Clock,
     deadline: Option<f64>,
     return_at: Option<f64>,
-    /// Desplazamiento neto acumulado respecto al punto de partida del puntero.
+    /// Net movement accumulated from the pointer's starting point.
     offset: (i32, i32),
     count: u32,
     skipped: u32,
@@ -186,7 +190,7 @@ impl MouseCycle {
     pub fn stop(&mut self) {
         self.deadline = None;
         if self.return_at.take().is_some() {
-            // Si el dispositivo falló, no hay nada más que hacer.
+            // If the device failed, there is nothing else to do.
             let _ = self.return_home();
         }
     }
@@ -221,7 +225,7 @@ impl MouseCycle {
             return false;
         }
         let interval = f64::from(self.interval);
-        // Ante la duda (sin monitor o sin respuesta), se mueve: es lo que el usuario espera.
+        // When in doubt (no monitor, or no answer), it moves: that is what the user expects.
         match self.idle_seconds.as_mut().and_then(|idle| idle()) {
             Some(idle) => idle < interval - IDLE_TOLERANCE,
             None => false,
@@ -261,8 +265,8 @@ impl MouseCycle {
         let distance = self.distance as i32;
         let vector = (distance, (distance + 1) / 2);
         let result = if self.offset != (0, 0) {
-            // Devuelve el puntero exactamente al origen, aunque haya cambiado
-            // la distancia o el modo desde el movimiento anterior.
+            // Returns the pointer exactly to the origin, even if the distance
+            // or the mode changed since the previous movement.
             self.return_home()
         } else if self.return_to_origin {
             self.apply(vector.0, vector.1).map(|()| {
@@ -276,7 +280,7 @@ impl MouseCycle {
             return Err(error);
         }
         self.count += 1;
-        // No reproducir movimientos atrasados tras suspensión o bloqueo del sistema.
+        // Do not replay overdue movements after suspend or a system lock.
         self.deadline = Some(self.now() + f64::from(self.interval));
         Ok(TickResult::Moved)
     }
@@ -288,7 +292,7 @@ pub(crate) mod tests {
     use std::cell::{Cell, RefCell};
     use std::rc::Rc;
 
-    /// Reloj, movimientos e inactividad simulados.
+    /// Simulated clock, movements, and idle time.
     #[derive(Clone)]
     pub(crate) struct Fake {
         pub now: Rc<Cell<f64>>,
@@ -317,7 +321,7 @@ pub(crate) mod tests {
             let fail = self.fail.clone();
             Box::new(move |dx, dy| {
                 if fail.get() {
-                    return Err(MouseError::new("Dispositivo desconectado"));
+                    return Err(MouseError::new("Device disconnected"));
                 }
                 moves.borrow_mut().push((dx, dy));
                 Ok(())
@@ -344,7 +348,10 @@ pub(crate) mod tests {
     }
 
     fn no_return() -> CycleOptions {
-        CycleOptions { return_to_origin: false, ..CycleOptions::default() }
+        CycleOptions {
+            return_to_origin: false,
+            ..CycleOptions::default()
+        }
     }
 
     fn started(fake: &Fake, options: CycleOptions) -> MouseCycle {
@@ -353,7 +360,7 @@ pub(crate) mod tests {
         cycle
     }
 
-    // --- Ciclo básico (sin vuelta al origen) ---
+    // --- Basic cycle (no return to origin) ---
 
     #[test]
     fn default_is_stopped_at_30_seconds() {
@@ -482,23 +489,31 @@ pub(crate) mod tests {
     #[test]
     fn invalid_options_are_rejected() {
         let fake = Fake::new();
-        let options = CycleOptions { distance: 0, ..CycleOptions::default() };
+        let options = CycleOptions {
+            distance: 0,
+            ..CycleOptions::default()
+        };
         assert!(MouseCycle::new(fake.move_fn(), options, fake.clock(), None).is_err());
-        let options = CycleOptions { interval: 3601, ..CycleOptions::default() };
+        let options = CycleOptions {
+            interval: 3601,
+            ..CycleOptions::default()
+        };
         assert!(MouseCycle::new(fake.move_fn(), options, fake.clock(), None).is_err());
     }
 
-    // --- Opciones de Movimiento ---
+    // --- Movement options ---
 
     fn net_offset(fake: &Fake) -> (i32, i32) {
-        fake.moves().iter().fold((0, 0), |acc, m| (acc.0 + m.0, acc.1 + m.1))
+        fake.moves()
+            .iter()
+            .fold((0, 0), |acc, m| (acc.0 + m.0, acc.1 + m.1))
     }
 
     #[test]
     fn defaults_match_design() {
         let fake = Fake::new();
-        let cycle = MouseCycle::new(fake.move_fn(), CycleOptions::default(), fake.clock(), None)
-            .unwrap();
+        let cycle =
+            MouseCycle::new(fake.move_fn(), CycleOptions::default(), fake.clock(), None).unwrap();
         assert_eq!(cycle.distance(), 8);
         assert!(cycle.return_to_origin());
         assert!(cycle.idle_only());
@@ -509,13 +524,13 @@ pub(crate) mod tests {
         let fake = Fake::new();
         let mut cycle = started(&fake, CycleOptions::default());
         assert_eq!(fake.advance(&mut cycle, 30.0), TickResult::Moved);
-        assert_eq!(fake.moves(), [(8, 4)]); // Ida y vuelta seguidas no se verían.
+        assert_eq!(fake.moves(), [(8, 4)]); // Out and back sent together would not be visible.
         assert_eq!(fake.advance(&mut cycle, 0.1), TickResult::None);
         assert_eq!(fake.moves(), [(8, 4)]);
         assert_eq!(fake.advance(&mut cycle, RETURN_DELAY), TickResult::None);
         assert_eq!(fake.moves(), [(8, 4), (-8, -4)]);
         assert_eq!(cycle.count(), 1);
-        assert_eq!(cycle.remaining(), 30); // La vuelta no altera la cuenta.
+        assert_eq!(cycle.remaining(), 30); // The return does not change the countdown.
         fake.advance(&mut cycle, 30.0 - 0.1 - RETURN_DELAY);
         fake.advance(&mut cycle, RETURN_DELAY);
         assert_eq!(fake.moves(), [(8, 4), (-8, -4), (8, 4), (-8, -4)]);
@@ -525,7 +540,13 @@ pub(crate) mod tests {
     #[test]
     fn stopping_mid_return_still_restores_origin() {
         let fake = Fake::new();
-        let mut cycle = started(&fake, CycleOptions { distance: 16, ..CycleOptions::default() });
+        let mut cycle = started(
+            &fake,
+            CycleOptions {
+                distance: 16,
+                ..CycleOptions::default()
+            },
+        );
         fake.advance(&mut cycle, 30.0);
         cycle.stop();
         assert_eq!(fake.moves(), [(16, 8), (-16, -8)]);
@@ -548,9 +569,15 @@ pub(crate) mod tests {
     fn distance_scales_the_movement() {
         for (distance, vector) in [(1, (1, 1)), (5, (5, 3)), (20, (20, 10))] {
             let fake = Fake::new();
-            let mut cycle = started(&fake, CycleOptions { distance, ..no_return() });
+            let mut cycle = started(
+                &fake,
+                CycleOptions {
+                    distance,
+                    ..no_return()
+                },
+            );
             fake.advance(&mut cycle, 30.0);
-            assert_eq!(fake.moves(), [vector], "distancia {distance}");
+            assert_eq!(fake.moves(), [vector], "distance {distance}");
         }
     }
 
@@ -592,7 +619,7 @@ pub(crate) mod tests {
         assert_eq!(cycle.skipped(), 1);
         assert_eq!(cycle.remaining(), 30);
         assert!(cycle.running());
-        fake.idle.set(Some(29.5)); // Dentro de la tolerancia: sin uso desde el plazo anterior.
+        fake.idle.set(Some(29.5)); // Inside the tolerance: no use since the previous deadline.
         assert_eq!(fake.advance(&mut cycle, 30.0), TickResult::Moved);
         assert_eq!(cycle.count(), 1);
     }
@@ -613,7 +640,13 @@ pub(crate) mod tests {
     #[test]
     fn idle_only_disabled_ignores_activity() {
         let fake = Fake::new();
-        let mut cycle = started(&fake, CycleOptions { idle_only: false, ..CycleOptions::default() });
+        let mut cycle = started(
+            &fake,
+            CycleOptions {
+                idle_only: false,
+                ..CycleOptions::default()
+            },
+        );
         fake.idle.set(Some(0.0));
         assert_eq!(fake.advance(&mut cycle, 30.0), TickResult::Moved);
         cycle.set_idle_only(true);

@@ -1,7 +1,7 @@
 import { Theme } from "theme.slint";
 
-// Interruptor de 44×26. No cambia su propio estado: emite toggled(nuevo valor) y
-// quien lo usa actualiza `checked`, igual que el resto de ajustes.
+// 44×26 switch. It does not change its own state: it emits toggled(new value) and
+// the caller updates `checked`, like the rest of the settings.
 export component ToggleSwitch inherits Rectangle {
     in property <bool> checked;
     in property <bool> enabled: true;
@@ -26,7 +26,7 @@ export component ToggleSwitch inherits Rectangle {
         }
     }
 
-    // Anillo de foco exterior para no tapar la pista.
+    // Outer focus ring so it does not cover the track.
     if focus.has-focus: Rectangle {
         width: parent.width + 6px;
         height: parent.height + 6px;

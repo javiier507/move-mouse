@@ -1,4 +1,4 @@
-//! Move Mouse: mueve el puntero del sistema periódicamente.
+//! Move Mouse: moves the system pointer on a timer.
 
 pub mod app;
 pub mod cycle;

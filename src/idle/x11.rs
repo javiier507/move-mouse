@@ -1,4 +1,4 @@
-//! Inactividad en X11 nativo con la extensión MIT-SCREEN-SAVER.
+//! Idle time on native X11 with the MIT-SCREEN-SAVER extension.
 
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::screensaver::{self, ConnectionExt as _};
@@ -12,7 +12,7 @@ pub fn monitor() -> Result<IdleMonitor, String> {
         .map_err(|error| error.to_string())?
         .is_some();
     if !supported {
-        return Err("el servidor X11 no admite MIT-SCREEN-SAVER.".into());
+        return Err("the X11 server does not support MIT-SCREEN-SAVER.".into());
     }
     let root = connection.setup().roots[screen].root;
     Ok(Box::new(move || {

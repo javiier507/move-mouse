@@ -1,13 +1,13 @@
 import { Theme } from "theme.slint";
 
-// Anillo de progreso que empieza arriba y avanza en el sentido de las agujas del reloj.
-// El contenido (@children) se centra dentro del anillo.
+// Progress ring that starts at the top and advances clockwise.
+// The content (@children) is centered inside the ring.
 export component ProgressRing inherits Rectangle {
     in property <length> size: 248px;
     in property <length> stroke: 8px;
     in property <float> progress: 0;
-    // Pista punteada para el estado de error. Slint no admite stroke-dasharray:
-    // se dibuja con puntos repartidos sobre la circunferencia.
+    // Dashed track for the error state. Slint has no stroke-dasharray:
+    // it is drawn as dots spaced around the circumference.
     in property <bool> dashed: false;
     in property <int> dash-count: 40;
     in property <color> track-color: Theme.track;
@@ -15,11 +15,11 @@ export component ProgressRing inherits Rectangle {
     width: root.size;
     height: root.size;
 
-    // Coordenadas del viewbox (sin unidades), 1:1 con píxeles lógicos.
+    // Viewbox coordinates (unitless), 1:1 with logical pixels.
     property <float> extent: root.size / 1px;
     property <float> mid: root.extent / 2;
     property <float> radius: (root.size - root.stroke) / 2 / 1px;
-    // Un arco de 360° exactos degenera en un punto: se limita a casi una vuelta.
+    // An exact 360° arc collapses to a point: it is limited to almost one turn.
     property <float> clamped: max(0, min(0.9999, root.progress));
     property <angle> sweep-angle: 360deg * root.clamped;
 

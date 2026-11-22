@@ -1,4 +1,4 @@
-//! Persistencia de los ajustes en el directorio de configuración del usuario.
+//! Persistence of settings in the user's configuration directory.
 
 use std::fs;
 use std::io::Write;
@@ -38,7 +38,7 @@ impl Settings {
         Ok(())
     }
 
-    /// Mismo formato que escribía la versión de Python (`json.dump` + salto de línea).
+    /// Same format the Python version wrote (`json.dump` plus a trailing newline).
     fn to_json(self) -> String {
         format!(
             "{{\"interval\": {}, \"idle_only\": {}, \"distance\": {}, \"return_to_origin\": {}}}\n",
@@ -54,10 +54,12 @@ pub enum SaveError {
 }
 
 fn env_dir(name: &str) -> Option<PathBuf> {
-    std::env::var_os(name).filter(|value| !value.is_empty()).map(PathBuf::from)
+    std::env::var_os(name)
+        .filter(|value| !value.is_empty())
+        .map(PathBuf::from)
 }
 
-#[allow(deprecated)] // `home_dir` es correcto en las versiones actuales de Rust.
+#[allow(deprecated)] // `home_dir` is the right call on current Rust versions.
 fn home() -> PathBuf {
     std::env::home_dir().unwrap_or_default()
 }
@@ -73,12 +75,12 @@ pub fn config_path() -> PathBuf {
     base.join("move-mouse").join("settings.json")
 }
 
-/// Entero JSON estricto: rechaza `true`, `2.5`, `30.0` y `"30"`.
+/// Strict JSON integer: rejects `true`, `2.5`, `30.0`, and `"30"`.
 fn json_int(value: &Value) -> Option<i64> {
     value.as_i64()
 }
 
-/// Cada campo ausente o inválido toma su valor por defecto sin afectar a los demás.
+/// Each missing or invalid field takes its default without affecting the others.
 pub fn load_settings(path: &Path) -> Settings {
     let mut settings = Settings::default();
     let Ok(text) = fs::read_to_string(path) else {
@@ -106,11 +108,13 @@ pub fn load_settings(path: &Path) -> Settings {
     settings
 }
 
-/// Guardado atómico: se escribe un temporal en el mismo directorio y se renombra.
+/// Atomic save: a temporary file is written in the same directory and then renamed.
 pub fn save_settings(settings: &Settings, path: &Path) -> Result<(), SaveError> {
     settings.validate().map_err(SaveError::Invalid)?;
     let directory = path.parent().unwrap_or(Path::new("."));
-    let nonce = SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_nanos());
+    let nonce = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos());
     let temporary = directory.join(format!(".settings-{}-{nonce}.tmp", std::process::id()));
     let result = fs::create_dir_all(directory)
         .and_then(|()| {
@@ -121,14 +125,14 @@ pub fn save_settings(settings: &Settings, path: &Path) -> Result<(), SaveError> 
         .and_then(|()| fs::rename(&temporary, path));
     if let Err(error) = result {
         logging::warning(&format!(
-            "No se pudieron guardar los ajustes en {}: {error}",
+            "Could not save settings to {}: {error}",
             path.display()
         ));
         if temporary.exists()
             && let Err(error) = fs::remove_file(&temporary)
         {
             logging::warning(&format!(
-                "No se pudo eliminar el temporal {}: {error}",
+                "Could not remove temporary file {}: {error}",
                 temporary.display()
             ));
         }
@@ -141,13 +145,13 @@ pub fn save_settings(settings: &Settings, path: &Path) -> Result<(), SaveError> 
 mod tests {
     use super::*;
 
-    /// Directorio temporal propio que se borra al terminar la prueba.
+    /// Private temporary directory, removed when the test ends.
     struct TempDir(PathBuf);
 
     impl TempDir {
         fn new(name: &str) -> Self {
-            let path = std::env::temp_dir()
-                .join(format!("move-mouse-test-{}-{name}", std::process::id()));
+            let path =
+                std::env::temp_dir().join(format!("move-mouse-test-{}-{name}", std::process::id()));
             let _ = fs::remove_dir_all(&path);
             fs::create_dir_all(&path).unwrap();
             Self(path)
@@ -172,8 +176,10 @@ mod tests {
     }
 
     fn entries(directory: &Path) -> Vec<PathBuf> {
-        let mut entries: Vec<_> =
-            fs::read_dir(directory).unwrap().map(|entry| entry.unwrap().path()).collect();
+        let mut entries: Vec<_> = fs::read_dir(directory)
+            .unwrap()
+            .map(|entry| entry.unwrap().path())
+            .collect();
         entries.sort();
         entries
     }
@@ -183,7 +189,12 @@ mod tests {
         let dir = TempDir::new("missing");
         assert_eq!(
             load_settings(&dir.settings_path()),
-            Settings { interval: 30, idle_only: true, distance: 8, return_to_origin: true }
+            Settings {
+                interval: 30,
+                idle_only: true,
+                distance: 8,
+                return_to_origin: true
+            }
         );
     }
 
@@ -191,10 +202,19 @@ mod tests {
     fn roundtrip_and_atomic_replacement() {
         let dir = TempDir::new("roundtrip");
         let path = dir.settings_path();
-        let custom = Settings { interval: 15, idle_only: false, distance: 20, return_to_origin: false };
+        let custom = Settings {
+            interval: 15,
+            idle_only: false,
+            distance: 20,
+            return_to_origin: false,
+        };
         save_settings(&custom, &path).unwrap();
         assert_eq!(load_settings(&path), custom);
-        let other = Settings { interval: 3600, distance: 1, ..Settings::default() };
+        let other = Settings {
+            interval: 3600,
+            distance: 1,
+            ..Settings::default()
+        };
         save_settings(&other, &path).unwrap();
         assert_eq!(load_settings(&path), other);
         assert_eq!(entries(path.parent().unwrap()), std::slice::from_ref(&path));
@@ -215,7 +235,13 @@ mod tests {
     fn previous_format_keeps_interval() {
         let dir = TempDir::new("previous");
         let path = dir.write(r#"{"interval": 45}"#);
-        assert_eq!(load_settings(&path), Settings { interval: 45, ..Settings::default() });
+        assert_eq!(
+            load_settings(&path),
+            Settings {
+                interval: 45,
+                ..Settings::default()
+            }
+        );
     }
 
     #[test]
@@ -230,7 +256,12 @@ mod tests {
     #[test]
     fn invalid_field_falls_back_without_losing_others() {
         let dir = TempDir::new("invalid-field");
-        let valid = Settings { interval: 60, idle_only: false, distance: 12, return_to_origin: false };
+        let valid = Settings {
+            interval: 60,
+            idle_only: false,
+            distance: 12,
+            return_to_origin: false,
+        };
         let invalid: [(&str, &[&str]); 4] = [
             ("interval", &["0", "true", "\"30\"", "3601", "30.0"]),
             ("idle_only", &["1", "\"true\"", "null"]),
@@ -261,7 +292,13 @@ mod tests {
     fn saving_invalid_settings_fails_without_writing() {
         let dir = TempDir::new("save-invalid");
         let path = dir.settings_path();
-        let result = save_settings(&Settings { distance: 0, ..Settings::default() }, &path);
+        let result = save_settings(
+            &Settings {
+                distance: 0,
+                ..Settings::default()
+            },
+            &path,
+        );
         assert!(matches!(result, Err(SaveError::Invalid(_))));
         assert!(!path.exists());
     }
@@ -270,9 +307,15 @@ mod tests {
     fn write_error_cleans_up_temporary_file() {
         let dir = TempDir::new("write-error");
         let path = dir.settings_path();
-        // Un directorio en el destino hace fallar el renombrado.
+        // A directory at the destination makes the rename fail.
         fs::create_dir_all(&path).unwrap();
-        let result = save_settings(&Settings { interval: 20, ..Settings::default() }, &path);
+        let result = save_settings(
+            &Settings {
+                interval: 20,
+                ..Settings::default()
+            },
+            &path,
+        );
         assert!(matches!(result, Err(SaveError::Io(_))));
         assert_eq!(entries(path.parent().unwrap()), std::slice::from_ref(&path));
     }

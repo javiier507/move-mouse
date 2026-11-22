@@ -1,8 +1,8 @@
 import { Theme } from "theme.slint";
 import { ToggleSwitch } from "toggle-switch.slint";
 
-// Grupo de ajustes: etiqueta en mayúsculas, tarjeta con filas (@children) y nota opcional.
-// Para añadir parámetros nuevos, crea otra SettingsSection en SettingsPage.
+// Settings group: an uppercase label, a card of rows (@children), and an optional note.
+// To add a new setting, create another SettingsSection in SettingsPage.
 export component SettingsSection inherits VerticalLayout {
     in property <string> title;
     in property <string> note;
@@ -40,13 +40,13 @@ export component SettingsSection inherits VerticalLayout {
     }
 }
 
-// Línea divisoria entre filas de una SettingsSection.
+// Divider between rows of a SettingsSection.
 export component SettingsDivider inherits Rectangle {
     height: 1px;
     background: Theme.divider;
 }
 
-// Fila con título, descripción e interruptor. Toda la fila es pulsable.
+// Row with a title, a description, and a switch. The whole row is clickable.
 export component SettingsToggleRow inherits Rectangle {
     in property <string> title;
     in property <string> description;

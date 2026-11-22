@@ -28,14 +28,14 @@ component StepButton inherits Rectangle {
     }
 }
 
-// Campo numérico con botones − y +. Sólo emite valores enteros dentro del rango;
-// si el texto no es válido, se restaura el valor actual.
+// Numeric field with − and + buttons. It only emits integers inside the range;
+// invalid text is replaced with the current value.
 export component IntervalStepper inherits HorizontalLayout {
     in property <int> value;
     in property <int> minimum: 1;
     in property <int> maximum: 3600;
-    in property <string> unit: "seg";
-    in property <string> label: "Intervalo en segundos";
+    in property <string> unit: "sec";
+    in property <string> label: "Interval in seconds";
     callback value-submitted(int);
     spacing: 12px;
 
@@ -48,7 +48,7 @@ export component IntervalStepper inherits HorizontalLayout {
                 root.value-submitted(round(input.text.to-float()));
             }
         }
-        // Normaliza el texto ("030" → "30") o deshace una entrada inválida.
+        // Normalizes the text ("030" → "30") or undoes an invalid entry.
         input.text = root.value;
     }
 
@@ -67,7 +67,7 @@ export component IntervalStepper inherits HorizontalLayout {
             padding: 1px;
             StepButton {
                 icon: @image-url("../assets/icons/minus.svg");
-                label: "Restar 1 segundo";
+                label: "Subtract 1 second";
                 enabled: root.value > root.minimum;
                 clicked => { root.step(-1); }
             }
@@ -108,7 +108,7 @@ export component IntervalStepper inherits HorizontalLayout {
             }
             StepButton {
                 icon: @image-url("../assets/icons/plus.svg");
-                label: "Sumar 1 segundo";
+                label: "Add 1 second";
                 enabled: root.value < root.maximum;
                 clicked => { root.step(1); }
             }

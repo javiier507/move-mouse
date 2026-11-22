@@ -1,4 +1,4 @@
-//! Inactividad por D-Bus (GNOME Mutter y KDE), en milisegundos.
+//! Idle time over D-Bus (GNOME Mutter and KDE), in milliseconds.
 
 use std::time::Duration;
 
@@ -12,7 +12,7 @@ pub struct Service {
     path: &'static str,
     interface: &'static str,
     method: &'static str,
-    /// La respuesta es `t` (uint64) en Mutter y `u` (uint32) en KDE.
+    /// The reply is `t` (uint64) on Mutter and `u` (uint32) on KDE.
     wide: bool,
 }
 
@@ -36,7 +36,13 @@ const TIMEOUT: Duration = Duration::from_secs(1);
 
 fn query(connection: &Connection, service: &Service) -> Option<f64> {
     let reply = connection
-        .call_method(Some(service.destination), service.path, Some(service.interface), service.method, &())
+        .call_method(
+            Some(service.destination),
+            service.path,
+            Some(service.interface),
+            service.method,
+            &(),
+        )
         .ok()?;
     let body = reply.body();
     let millis = if service.wide {

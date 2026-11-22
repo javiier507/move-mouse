@@ -1,8 +1,8 @@
-//! Tiempo de inactividad del usuario según el sistema.
+//! User idle time, according to the system.
 //!
-//! `create_idle_monitor()` devuelve una función que da los segundos desde la última
-//! entrada del usuario (o `None` si la consulta falla), o `None` si el sistema no
-//! ofrece ningún método conocido.
+//! `create_idle_monitor()` returns a function that gives the seconds since the user's
+//! last input (or `None` if the query fails), or `None` if the system offers no
+//! known method.
 
 use crate::logging;
 
@@ -17,24 +17,24 @@ mod x11;
 
 pub use crate::cycle::IdleFn as IdleMonitor;
 
-/// Método de consulta de la inactividad.
+/// How idle time is queried.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Method {
-    /// GNOME (Mutter), también en Wayland.
+    /// GNOME (Mutter), including on Wayland.
     Mutter,
-    /// KDE Plasma. GNOME responde NotSupported a este método.
+    /// KDE Plasma. GNOME answers NotSupported for this method.
     Kde,
-    /// Extensión MIT-SCREEN-SAVER de X11.
+    /// X11 MIT-SCREEN-SAVER extension.
     X11,
     Windows,
     MacOs,
 }
 
-/// Métodos a probar, por orden de preferencia, en Linux.
+/// Methods to try, in order of preference, on Linux.
 #[cfg_attr(not(target_os = "linux"), allow(dead_code))]
 fn linux_methods(env: crate::session::Env) -> Vec<Method> {
     let mut methods = vec![Method::Mutter, Method::Kde];
-    // En Wayland, XWayland sólo vería la actividad de las ventanas X11.
+    // On Wayland, XWayland would only see activity in X11 windows.
     if crate::session::is_x11(env) {
         methods.push(Method::X11);
     }
@@ -66,24 +66,24 @@ fn open(method: Method) -> Result<IdleMonitor, String> {
         #[cfg(target_os = "macos")]
         Method::MacOs => Ok(macos::monitor()),
         #[allow(unreachable_patterns)]
-        _ => Err("no disponible en este sistema".into()),
+        _ => Err("not available on this system".into()),
     }
 }
 
-/// Elige el primer método cuya consulta de prueba responde.
+/// Picks the first method whose probe query answers.
 fn select(
     methods: Vec<Method>,
     mut open: impl FnMut(Method) -> Result<IdleMonitor, String>,
 ) -> Option<IdleMonitor> {
     for method in methods {
-        // Si el método no existe en este escritorio o no responde, se prueba el siguiente.
+        // If the method does not exist on this desktop, or does not answer, try the next one.
         if let Ok(mut monitor) = open(method)
             && monitor().is_some()
         {
             return Some(monitor);
         }
     }
-    logging::info("No se puede detectar la inactividad en este sistema");
+    logging::info("Idle time cannot be detected on this system");
     None
 }
 
@@ -112,7 +112,10 @@ mod tests {
     #[test]
     fn x11_session_uses_screensaver_extension_as_last_resort() {
         let env = fake_env(&[("DISPLAY", ":0")]);
-        assert_eq!(linux_methods(&env), [Method::Mutter, Method::Kde, Method::X11]);
+        assert_eq!(
+            linux_methods(&env),
+            [Method::Mutter, Method::Kde, Method::X11]
+        );
     }
 
     #[test]
@@ -145,19 +148,25 @@ mod tests {
 
     #[test]
     fn none_when_no_method_works() {
-        assert!(select(vec![Method::Mutter, Method::Kde], |_| Err("sin D-Bus".into())).is_none());
+        assert!(
+            select(
+                vec![Method::Mutter, Method::Kde],
+                |_| Err("no D-Bus".into())
+            )
+            .is_none()
+        );
         assert!(select(Vec::new(), |_| unreachable!()).is_none());
     }
 }
 
 #[cfg(test)]
 mod system_tests {
-    /// Consulta el escritorio real: `cargo test -- --ignored`.
+    /// Queries the real desktop: `cargo test -- --ignored`.
     #[test]
-    #[ignore = "necesita una sesión gráfica"]
+    #[ignore = "needs a graphical session"]
     fn detects_idle_time_on_this_desktop() {
-        let mut monitor = super::create_idle_monitor().expect("sin método de inactividad");
-        let idle = monitor().expect("la consulta no respondió");
+        let mut monitor = super::create_idle_monitor().expect("no idle method");
+        let idle = monitor().expect("the query did not respond");
         assert!(idle >= 0.0);
     }
 }

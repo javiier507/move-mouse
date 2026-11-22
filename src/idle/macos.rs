@@ -1,4 +1,4 @@
-//! Inactividad en macOS con CoreGraphics.
+//! Idle time on macOS with CoreGraphics.
 
 use super::IdleMonitor;
 
@@ -12,7 +12,9 @@ unsafe extern "C" {
 
 pub fn monitor() -> IdleMonitor {
     Box::new(|| {
-        // SAFETY: función pura de CoreGraphics sin punteros.
-        Some(unsafe { CGEventSourceSecondsSinceLastEventType(COMBINED_SESSION_STATE, ANY_INPUT_EVENT) })
+        // SAFETY: pure CoreGraphics function with no pointers.
+        Some(unsafe {
+            CGEventSourceSecondsSinceLastEventType(COMBINED_SESSION_STATE, ANY_INPUT_EVENT)
+        })
     })
 }

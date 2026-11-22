@@ -1,6 +1,6 @@
-//! Textos de la cuenta regresiva y del intervalo.
+//! Countdown and interval labels.
 
-/// `mm:ss`, o `h:mm:ss` a partir de una hora.
+/// `mm:ss`, or `h:mm:ss` from one hour on.
 pub fn format_countdown(seconds: u32) -> String {
     let (hours, rest) = (seconds / 3600, seconds % 3600);
     let (minutes, secs) = (rest / 60, rest % 60);
@@ -11,7 +11,7 @@ pub fn format_countdown(seconds: u32) -> String {
     }
 }
 
-/// Etiqueta corta del intervalo: "45 s", "1 min", "1 min 30 s", "1 h".
+/// Short interval label: "45 s", "1 min", "1 min 30 s", "1 h".
 pub fn format_interval(seconds: u32) -> String {
     if seconds == 3600 {
         return "1 h".into();

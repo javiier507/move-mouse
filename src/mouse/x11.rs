@@ -1,4 +1,4 @@
-//! Respaldo para X11 nativo mediante la extensión XTEST.
+//! Fallback for native X11 through the XTEST extension.
 
 use x11rb::connection::{Connection, RequestConnection};
 use x11rb::protocol::xproto::MOTION_NOTIFY_EVENT;
@@ -19,9 +19,11 @@ impl X11Mouse {
             .map_err(|error| error.to_string())?
             .is_some();
         if !has_xtest {
-            return Err("el servidor X11 no admite la extensión XTEST.".into());
+            return Err("the X11 server does not support the XTEST extension.".into());
         }
-        Ok(Self { connection: Some(connection) })
+        Ok(Self {
+            connection: Some(connection),
+        })
     }
 }
 
@@ -34,18 +36,28 @@ impl MouseBackend for X11Mouse {
         let connection = self
             .connection
             .as_ref()
-            .ok_or_else(|| MouseError::new("La conexión con X11 está cerrada."))?;
+            .ok_or_else(|| MouseError::new("The X11 connection is closed."))?;
         let to_i16 = |value: i32| value.clamp(i16::MIN.into(), i16::MAX.into()) as i16;
-        // detail = 1 expresa desplazamiento relativo y evita sobrescribir la posición
-        // si el usuario mueve el mouse a la vez.
+        // detail = 1 means a relative movement and avoids overwriting the position
+        // if the user moves the mouse at the same time.
         let send = || -> Result<(), x11rb::errors::ReplyError> {
             connection
-                .xtest_fake_input(MOTION_NOTIFY_EVENT, 1, x11rb::CURRENT_TIME, x11rb::NONE, to_i16(dx), to_i16(dy), 0)?
+                .xtest_fake_input(
+                    MOTION_NOTIFY_EVENT,
+                    1,
+                    x11rb::CURRENT_TIME,
+                    x11rb::NONE,
+                    to_i16(dx),
+                    to_i16(dy),
+                    0,
+                )?
                 .check()?;
             connection.flush()?;
             Ok(())
         };
-        send().map_err(|error| MouseError::new(format!("No se pudo mover el puntero por X11: {error}")))
+        send().map_err(|error| {
+            MouseError::new(format!("Could not move the pointer through X11: {error}"))
+        })
     }
 
     fn close(&mut self) {
