@@ -63,7 +63,30 @@ cargo install --locked cargo-zigbuild
 python3 -m pip install --user ziglang    # or the zig package from your distribution
 ```
 
-The Windows executable is built on Windows and the macOS executable on macOS, with `cargo build --release`. On Windows the result is `target\release\move-mouse.exe`; the release build opens no console window.
+The Windows executable is built on Windows and the macOS executable on macOS, with `cargo build --release`. On Windows the result is `target\release\move-mouse.exe`; the release build opens no console window. The executable icon is embedded from `assets/icons/move-mouse.ico`.
+
+## Application icon
+
+The application icon is the header badge: a 32x32 tile, corner radius 9, filled with the accent color `#147D70`, and `assets/mouse.svg` drawn at 18x18 in the center. That glyph is a square vector, so the icon is rasterized from it.
+
+- The window icon is `assets/app-icon.svg`, set on the Slint window. On Wayland the compositor uses the desktop entry instead, so the application id is `move-mouse` (the name of `packaging/linux/move-mouse.desktop`).
+- Windows embeds `assets/icons/move-mouse.ico` in the executable during the build.
+- The RPM installs the hicolor PNGs and the scalable SVG under the name `move-mouse`.
+- macOS takes the Dock and Finder icon from an application bundle. A raw executable has no icon slot. After `cargo build --release` on macOS:
+
+```bash
+packaging/macos/bundle-app.sh   # target/release/Move Mouse.app
+```
+
+The bundle icon is a full-bleed variant of the same mark (`assets/app-icon-macos.svg`). The Dock applies its own rounded mask, so the image fills the square.
+
+Regenerate every file after changing the glyph, the tile size, or the accent color:
+
+```bash
+python3 packaging/render-icons.py
+```
+
+The script needs `rsvg-convert`, `icotool`, and `png2icns` (the `librsvg2-bin`, `icoutils`, and `icnsutils` packages on Debian and Ubuntu).
 
 ## Release builds
 
@@ -71,7 +94,7 @@ The [Build](./.github/workflows/build.yml) GitHub Actions workflow runs only on 
 
 - `move-mouse-windows-x86_64`: `move-mouse.exe`.
 - `move-mouse-linux-x86_64-rpm`: an RPM for Fedora and RHEL-like distributions. It installs the binary in `/usr/bin`, a desktop entry, the icon, and the `/dev/uinput` udev rule.
-- `move-mouse-linux-x86_64-tar`: the portable Linux binary (glibc 2.31 or newer) with the udev rule, for other distributions.
+- `move-mouse-linux-x86_64-tar`: the portable Linux binary (glibc 2.31 or newer), the udev rule, and `share/` with the desktop entry and hicolor icons, for other distributions. Copy `share/` to `/usr/share` to register the launcher icon.
 
 The RPM is built locally after `cargo portable`, with `cargo install --locked cargo-generate-rpm` once:
 

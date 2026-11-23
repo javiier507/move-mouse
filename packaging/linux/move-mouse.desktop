@@ -4,5 +4,6 @@ Name=Move Mouse
 Comment=Move the pointer to keep the session active
 Exec=move-mouse
 Icon=move-mouse
+StartupWMClass=move-mouse
 Terminal=false
 Categories=Utility;
