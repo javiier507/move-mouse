@@ -2,7 +2,7 @@
 
 A Rust and [Slint](https://slint.dev/) desktop application that moves the operating-system pointer. It is the Rust version of `../move-mouse-python`: a single executable, with no interpreter. The interface is in English.
 
-The [Inter](https://rsms.me/inter/) font is included under the SIL Open Font License 1.1.
+The application is licensed under the [MIT License](./LICENSE). The [Inter](https://rsms.me/inter/) font is included under the SIL Open Font License 1.1.
 
 ## Prerequisites
 
@@ -15,7 +15,7 @@ sudo dnf install gcc pkgconf-pkg-config fontconfig-devel
 
 At run time the window uses the Wayland or X11 libraries and xkbcommon. A desktop install already provides them.
 
-- Moving the pointer requires read and write access to `/dev/uinput`. If the device does not exist: `sudo modprobe uinput`. If it exists but access is missing, on a local systemd desktop install this rule as `/etc/udev/rules.d/70-move-mouse-uinput.rules`:
+- Moving the pointer requires read and write access to `/dev/uinput`. The RPM package installs the rule below in `/usr/lib/udev/rules.d/` and reloads udev, so it needs none of these steps. Otherwise, if the device does not exist: `sudo modprobe uinput`. If it exists but access is missing, on a local systemd desktop install this rule (also in `packaging/linux/`) as `/etc/udev/rules.d/70-move-mouse-uinput.rules`:
 
 ```udev
 SUBSYSTEM=="misc", KERNEL=="uinput", TAG+="uaccess", OPTIONS+="static_node=uinput"
@@ -64,5 +64,19 @@ python3 -m pip install --user ziglang    # or the zig package from your distribu
 ```
 
 The Windows executable is built on Windows and the macOS executable on macOS, with `cargo build --release`. On Windows the result is `target\release\move-mouse.exe`; the release build opens no console window.
+
+## Release builds
+
+The [Build](./.github/workflows/build.yml) GitHub Actions workflow runs only on demand: Actions → Build → Run workflow, or `gh workflow run build.yml`. It attaches three artifacts to the run:
+
+- `move-mouse-windows-x86_64`: `move-mouse.exe`.
+- `move-mouse-linux-x86_64-rpm`: an RPM for Fedora and RHEL-like distributions. It installs the binary in `/usr/bin`, a desktop entry, the icon, and the `/dev/uinput` udev rule.
+- `move-mouse-linux-x86_64-tar`: the portable Linux binary (glibc 2.31 or newer) with the udev rule, for other distributions.
+
+The RPM is built locally after `cargo portable`, with `cargo install --locked cargo-generate-rpm` once:
+
+```bash
+cargo generate-rpm --target x86_64-unknown-linux-gnu   # target/x86_64-unknown-linux-gnu/generate-rpm/
+```
 
 Interface documentation: [Slint](https://docs.slint.dev/latest/docs/slint/) · [Slint for Rust](https://docs.slint.dev/latest/docs/rust/slint/).

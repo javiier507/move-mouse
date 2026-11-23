@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Move Mouse
+Comment=Move the pointer to keep the session active
+Exec=move-mouse
+Icon=move-mouse
+Terminal=false
+Categories=Utility;

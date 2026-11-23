@@ -2,6 +2,8 @@
 name = "move-mouse"
 version = "0.1.0"
 edition = "2024"
+description = "Desktop application that moves the operating-system pointer"
+license = "MIT"
 
 [dependencies]
 chrono = { version = "0.4.45", default-features = false, features = ["clock"] }
@@ -21,6 +23,23 @@ enigo = "0.6.1"
 
 [target."cfg(windows)".dependencies]
 windows-sys = { version = "0.61.2", features = ["Win32_UI_Input_KeyboardAndMouse", "Win32_System_SystemInformation", "Win32_Foundation"] }
+
+# RPM package built by `cargo generate-rpm --target x86_64-unknown-linux-gnu`
+# after `cargo portable`. With --target, "target/release/" resolves to the
+# target directory. The udev rule grants /dev/uinput to the active session.
+[package.metadata.generate-rpm]
+assets = [
+    { source = "target/release/move-mouse", dest = "/usr/bin/move-mouse", mode = "755" },
+    { source = "packaging/linux/70-move-mouse-uinput.rules", dest = "/usr/lib/udev/rules.d/70-move-mouse-uinput.rules", mode = "644" },
+    { source = "packaging/linux/move-mouse.desktop", dest = "/usr/share/applications/move-mouse.desktop", mode = "644" },
+    { source = "assets/mouse.svg", dest = "/usr/share/icons/hicolor/scalable/apps/move-mouse.svg", mode = "644" },
+    { source = "LICENSE", dest = "/usr/share/licenses/move-mouse/LICENSE", mode = "644", doc = true },
+    { source = "assets/fonts/OFL.txt", dest = "/usr/share/licenses/move-mouse/OFL.txt", mode = "644", doc = true },
+]
+post_install_script = """
+udevadm control --reload-rules || :
+udevadm trigger --subsystem-match=misc --sysname-match=uinput || :
+"""
 
 [dev-dependencies]
 i-slint-backend-testing = "=1.19.0"

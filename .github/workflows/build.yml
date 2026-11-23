@@ -1,0 +1,94 @@
+name: Build
+
+# Manual only: Actions → Build → Run workflow. The packages are attached to
+# the run as artifacts.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  windows:
+    name: Windows (.exe)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: move-mouse-windows-x86_64
+          path: target/release/move-mouse.exe
+          if-no-files-found: error
+
+  linux:
+    name: Linux (.rpm, .tar.gz)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y pkg-config libfontconfig1-dev
+
+      # Zig and cargo-zigbuild back the `cargo portable` alias (glibc 2.31).
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.14.1
+
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-zigbuild,cargo-generate-rpm
+
+      - name: Test
+        run: cargo test --locked
+
+      - name: Build portable binary
+        run: cargo portable --locked
+
+      - name: Read version
+        id: version
+        run: echo "version=$(cargo metadata --no-deps --format-version 1 | jq -r '.packages[0].version')" >> "$GITHUB_OUTPUT"
+
+      - name: Package tarball
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          name="move-mouse-${VERSION}-linux-x86_64"
+          mkdir -p "dist/${name}"
+          cp target/x86_64-unknown-linux-gnu/release/move-mouse \
+             packaging/linux/70-move-mouse-uinput.rules \
+             LICENSE \
+             assets/fonts/OFL.txt \
+             "dist/${name}/"
+          tar -C dist -czf "dist/${name}.tar.gz" "${name}"
+
+      - name: Package RPM
+        run: cargo generate-rpm --target x86_64-unknown-linux-gnu
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: move-mouse-linux-x86_64-tar
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: move-mouse-linux-x86_64-rpm
+          path: target/x86_64-unknown-linux-gnu/generate-rpm/*.rpm
+          if-no-files-found: error
