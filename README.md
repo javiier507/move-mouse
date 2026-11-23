@@ -28,6 +28,8 @@ sudo udevadm trigger --subsystem-match=misc --sysname-match=uinput
 
 Those commands apply the permission to the active graphical session. If it does not take effect, log out and back in. This access can create virtual input devices: grant it only to trusted local users. Do not use `chmod 666` or run the application with `sudo`.
 
+- On Windows, to compile with the default `x86_64-pc-windows-msvc` toolchain: the Microsoft C++ build tools and the Windows SDK, which provide the linker (`link.exe`). Install [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the "Desktop development with C++" workload; `rustup-init` offers to install them on a machine that lacks them.
+
 - Windows and macOS builds are produced on those systems, with the same Cargo commands. On macOS, moving the pointer requires authorizing the application in System Settings → Privacy & Security → Accessibility. Real behavior has been verified on Linux.
 
 ## Quick start
@@ -48,7 +50,7 @@ cargo test                         # tests; they do not move the pointer
 cargo test -- --ignored            # real uinput device and desktop idle time; these do not move the pointer either
 cargo fmt
 cargo clippy
-cargo build --release              # target/release/move-mouse
+cargo build --release              # target/release/move-mouse (move-mouse.exe on Windows)
 cargo portable                     # Linux, compatible with glibc 2.31 or newer
 ```
 
@@ -61,6 +63,6 @@ cargo install --locked cargo-zigbuild
 python3 -m pip install --user ziglang    # or the zig package from your distribution
 ```
 
-The Windows executable is built on Windows and the macOS executable on macOS, with `cargo build --release`.
+The Windows executable is built on Windows and the macOS executable on macOS, with `cargo build --release`. On Windows the result is `target\release\move-mouse.exe`; the release build opens no console window.
 
 Interface documentation: [Slint](https://docs.slint.dev/latest/docs/slint/) · [Slint for Rust](https://docs.slint.dev/latest/docs/rust/slint/).
