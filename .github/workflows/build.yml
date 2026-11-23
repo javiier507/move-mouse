@@ -97,12 +97,14 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           name="move-mouse-${VERSION}-linux-x86_64"
-          mkdir -p "dist/${name}"
+          mkdir -p "dist/${name}/share/applications" "dist/${name}/share/icons"
           cp target/x86_64-unknown-linux-gnu/release/move-mouse \
              packaging/linux/70-move-mouse-uinput.rules \
              LICENSE \
              assets/fonts/OFL.txt \
              "dist/${name}/"
+          cp packaging/linux/move-mouse.desktop "dist/${name}/share/applications/"
+          cp -a assets/icons/hicolor "dist/${name}/share/icons/"
           tar -C dist -czf "dist/${name}.tar.gz" "${name}"
 
       - name: Package RPM

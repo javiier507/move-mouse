@@ -12,6 +12,7 @@ slint = { version = "1.19", default-features = false, features = ["std", "compat
 
 [build-dependencies]
 slint-build = "1.19"
+winresource = "0.1"
 
 [target.'cfg(target_os = "linux")'.dependencies]
 evdev = "0.13.2"
@@ -32,13 +33,26 @@ assets = [
     { source = "target/release/move-mouse", dest = "/usr/bin/move-mouse", mode = "755" },
     { source = "packaging/linux/70-move-mouse-uinput.rules", dest = "/usr/lib/udev/rules.d/70-move-mouse-uinput.rules", mode = "644" },
     { source = "packaging/linux/move-mouse.desktop", dest = "/usr/share/applications/move-mouse.desktop", mode = "644" },
-    { source = "assets/mouse.svg", dest = "/usr/share/icons/hicolor/scalable/apps/move-mouse.svg", mode = "644" },
+    { source = "assets/icons/hicolor/scalable/apps/move-mouse.svg", dest = "/usr/share/icons/hicolor/scalable/apps/move-mouse.svg", mode = "644" },
+    { source = "assets/icons/hicolor/16x16/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/16x16/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/22x22/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/22x22/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/24x24/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/24x24/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/32x32/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/32x32/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/48x48/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/48x48/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/64x64/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/64x64/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/128x128/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/128x128/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/256x256/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/256x256/apps/move-mouse.png", mode = "644" },
+    { source = "assets/icons/hicolor/512x512/apps/move-mouse.png", dest = "/usr/share/icons/hicolor/512x512/apps/move-mouse.png", mode = "644" },
     { source = "LICENSE", dest = "/usr/share/licenses/move-mouse/LICENSE", mode = "644", doc = true },
     { source = "assets/fonts/OFL.txt", dest = "/usr/share/licenses/move-mouse/OFL.txt", mode = "644", doc = true },
 ]
 post_install_script = """
 udevadm control --reload-rules || :
 udevadm trigger --subsystem-match=misc --sysname-match=uinput || :
+gtk-update-icon-cache -q /usr/share/icons/hicolor || :
+"""
+post_uninstall_script = """
+gtk-update-icon-cache -q /usr/share/icons/hicolor || :
 """
 
 [dev-dependencies]

@@ -7,6 +7,8 @@ import { SettingsPage } from "ui/settings-page.slint";
 
 export component AppWindow inherits Window {
     title: "Move Mouse";
+    // Header badge. Wayland ignores this and uses the desktop-file icon.
+    icon: @image-url("assets/app-icon.svg");
     preferred-width: 420px;
     preferred-height: 620px;
     min-width: 380px;

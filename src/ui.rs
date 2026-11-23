@@ -74,6 +74,9 @@ pub fn tick(window: &AppWindow, app: &SharedApp) {
 
 pub fn run() -> Result<(), slint::PlatformError> {
     let window = AppWindow::new()?;
+    // The id is the desktop-file name. Wayland and X11 use it to find the icon.
+    // Set it before the window is shown: the native window reads it at creation.
+    slint::set_xdg_app_id("move-mouse")?;
     let app: SharedApp = Rc::new(RefCell::new(Application::new(Deps::system())));
     bind(&window, &app);
 
