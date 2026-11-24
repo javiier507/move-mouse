@@ -97,7 +97,7 @@ Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1
 
 ## Release builds
 
-[release-please](https://github.com/googleapis/release-please) opens a release pull request from those commits on `master`. Merging it updates `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md`, tags the version, and creates the GitHub Release. `bootstrap-sha` in `release-please-config.json` ignores history before this tooling was added, so the existing `0.1.0` tree is not released again as `0.2.0`. The key is unused after the first release pull request merges.
+[release-please](https://github.com/googleapis/release-please) opens a release pull request from those commits on `master`. Merging it updates `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md`, tags the version, and creates the GitHub Release. `bootstrap-sha` in `release-please-config.json` is the commit before this tooling. On the first run, release-please ignores older commits, so the features already in `0.1.0` stay at `0.1.0`. After the first release pull request merges, that key is unused and can be removed.
 
 The [Build](./.github/workflows/build.yml) workflow still runs on demand: Actions → Build → Run workflow, or `gh workflow run build.yml`. It attaches the artifacts to that run. When release-please creates a release, the [Release](./.github/workflows/release.yml) workflow calls the same build and that build uploads the artifacts to the GitHub Release. A release created with the default `GITHUB_TOKEN` does not start another workflow, which is why the upload is part of this call. To attach a rebuild to an existing release, run Build and set the `tag_name` input.
 
