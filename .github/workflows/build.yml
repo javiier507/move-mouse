@@ -1,9 +1,23 @@
 name: Build
 
-# Manual only: Actions → Build → Run workflow. The packages are attached to
-# the run as artifacts. The three jobs run in parallel.
+# Actions → Build → Run workflow, or the Release workflow when release-please
+# creates a GitHub Release. The packages are always attached to the run.
+# Leave the tag empty for a manual run. Set it to also upload the same files
+# to that existing release (Release passes the tag it just created).
 on:
   workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Existing release tag to upload artifacts to. Empty keeps them on this run only.
+        required: false
+        type: string
+  workflow_call:
+    inputs:
+      tag_name:
+        description: Release tag that should receive the artifacts.
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -121,3 +135,68 @@ jobs:
           name: move-mouse-linux-x86_64-rpm
           path: target/x86_64-unknown-linux-gnu/generate-rpm/*.rpm
           if-no-files-found: error
+
+  macos:
+    name: macOS (.app)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked
+
+      - name: Bundle and zip the .app
+        id: bundle
+        run: |
+          set -eu
+          packaging/macos/bundle-app.sh
+          version=$(awk -F '"' '/^version = / { print $2; exit }' Cargo.toml)
+          case "$(uname -m)" in
+            arm64) arch_name=aarch64 ;;
+            x86_64) arch_name=x86_64 ;;
+            *) arch_name=$(uname -m) ;;
+          esac
+          name="move-mouse-${version}-macos-${arch_name}"
+          mkdir -p dist
+          # ditto keeps the bundle layout Finder expects.
+          ditto -c -k --keepParent "target/release/Move Mouse.app" "dist/${name}.zip"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ steps.bundle.outputs.name }}
+          path: dist/*.zip
+          if-no-files-found: error
+
+  upload-release:
+    name: Upload to GitHub release
+    needs: [windows, linux, macos, test]
+    # `always()` so the result checks run after a failed build. The job still
+    # does nothing unless every package and the tests succeeded and a tag was given.
+    if: ${{ always() && inputs.tag_name && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success' && needs.test.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Upload artifacts to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_NAME: ${{ inputs.tag_name }}
+        run: |
+          set -eu
+          mapfile -d '' files < <(find artifacts -type f -print0)
+          if [ "${#files[@]}" -eq 0 ]; then
+            echo "Build produced no files to upload." >&2
+            exit 1
+          fi
+          gh release upload "$TAG_NAME" "${files[@]}" --clobber

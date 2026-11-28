@@ -32,6 +32,8 @@ Those commands apply the permission to the active graphical session. If it does 
 
 - Windows and macOS builds are produced on those systems, with the same Cargo commands. On macOS, moving the pointer requires authorizing the application in System Settings → Privacy & Security → Accessibility. Real behavior has been verified on Linux.
 
+- Git hooks need [Node.js](https://nodejs.org/) 24 or newer and pnpm 12. The pnpm version is `packageManager` in `package.json`. With Corepack: `corepack enable`. The hooks run Commitlint on the commit message and `cargo fmt` on staged Rust files.
+
 ## Quick start
 
 From the repository root:
@@ -50,6 +52,7 @@ cargo test                         # tests; they do not move the pointer
 cargo test -- --ignored            # real uinput device and desktop idle time; these do not move the pointer either
 cargo fmt
 cargo clippy
+pnpm commit                        # Commitizen prompts; stage the changes first
 cargo build --release              # target/release/move-mouse (move-mouse.exe on Windows)
 cargo portable                     # Linux, compatible with glibc 2.31 or newer
 ```
@@ -88,13 +91,20 @@ python3 packaging/render-icons.py
 
 The script needs `rsvg-convert`, `icotool`, and `png2icns` (the `librsvg2-bin`, `icoutils`, and `icnsutils` packages on Debian and Ubuntu).
 
+## Commits
+
+Messages follow [Conventional Commits](https://www.conventionalcommits.org/en/v1.0.0/). Commitlint rejects a malformed message in the `commit-msg` hook. `pnpm commit` opens the Commitizen prompts after the changes are staged. `feat` bumps the minor version, `fix` bumps the patch version, and a breaking change bumps the major version. `docs`, `test`, `ci`, `build`, and `chore` do not produce a release.
+
 ## Release builds
 
-The [Build](./.github/workflows/build.yml) GitHub Actions workflow runs only on demand: Actions → Build → Run workflow, or `gh workflow run build.yml`. It attaches three artifacts to the run:
+[release-please](https://github.com/googleapis/release-please) opens a release pull request from those commits on `master`. Merging it updates `Cargo.toml`, `Cargo.lock`, and `CHANGELOG.md`, tags the version, and creates the GitHub Release. `bootstrap-sha` in `release-please-config.json` is the commit before this tooling. On the first run, release-please ignores older commits, so the features already in `0.1.0` stay at `0.1.0`. After the first release pull request merges, that key is unused and can be removed.
+
+The [Build](./.github/workflows/build.yml) workflow still runs on demand: Actions → Build → Run workflow, or `gh workflow run build.yml`. It attaches the artifacts to that run. When release-please creates a release, the [Release](./.github/workflows/release.yml) workflow calls the same build and that build uploads the artifacts to the GitHub Release. A release created with the default `GITHUB_TOKEN` does not start another workflow, which is why the upload is part of this call. To attach a rebuild to an existing release, run Build and set the `tag_name` input.
 
 - `move-mouse-windows-x86_64`: `move-mouse.exe`.
 - `move-mouse-linux-x86_64-rpm`: an RPM for Fedora and RHEL-like distributions. It installs the binary in `/usr/bin`, a desktop entry, the icon, and the `/dev/uinput` udev rule.
 - `move-mouse-linux-x86_64-tar`: the portable Linux binary (glibc 2.31 or newer), the udev rule, and `share/` with the desktop entry and hicolor icons, for other distributions. Copy `share/` to `/usr/share` to register the launcher icon.
+- `move-mouse-<version>-macos-<arch>`: a zip of `Move Mouse.app`. The GitHub-hosted macOS runner is Apple Silicon, so the archive name ends in `macos-aarch64`. `packaging/macos/bundle-app.sh` reads the version from `Cargo.toml` and substitutes the `__VERSION__` placeholder in `packaging/macos/Info.plist`. The desktop entry has no version. The RPM version comes from `Cargo.toml` as well. None of those files store their own copy of the version, so release-please has no `extra-files` for them.
 
 The RPM is built locally after `cargo portable`, with `cargo install --locked cargo-generate-rpm` once:
 
