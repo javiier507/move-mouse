@@ -1,9 +1,10 @@
 name: Build
 
 # Actions → Build → Run workflow, or the Release workflow when release-please
-# creates a GitHub Release. The packages are always attached to the run.
-# Leave the tag empty for a manual run. Set it to also upload the same files
-# to that existing release (Release passes the tag it just created).
+# creates a GitHub Release. The packages (Windows exe, Linux RPM/tarball/Flatpak,
+# macOS app) are always attached to the run. Leave the tag empty for a manual
+# run. Set it to also upload the same files to that existing release (Release
+# passes the tag it just created).
 on:
   workflow_dispatch:
     inputs:
@@ -172,12 +173,28 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
 
+  flatpak:
+    name: Linux (.flatpak)
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/flathub-infra/flatpak-github-actions:freedesktop-26.08
+      options: --privileged
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
+        with:
+          bundle: move-mouse-linux-x86_64.flatpak
+          manifest-path: packaging/linux/io.github.javiier507.MoveMouse.yml
+          cache-key: flatpak-builder-${{ github.sha }}
+          artifact-name: move-mouse-linux-x86_64-flatpak
+
   upload-release:
     name: Upload to GitHub release
-    needs: [windows, linux, macos, test]
+    needs: [windows, linux, macos, flatpak, test]
     # `always()` so the result checks run after a failed build. The job still
     # does nothing unless every package and the tests succeeded and a tag was given.
-    if: ${{ always() && inputs.tag_name && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success' && needs.test.result == 'success' }}
+    if: ${{ always() && inputs.tag_name && needs.windows.result == 'success' && needs.linux.result == 'success' && needs.macos.result == 'success' && needs.flatpak.result == 'success' && needs.test.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
       actions: read
