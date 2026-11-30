@@ -1,0 +1,75 @@
+# Flatpak manifest for Move Mouse.
+# Build (needs flatpak-builder and the Freedesktop 26.08 SDK + rust-stable):
+#   flatpak-builder --user --install --force-clean build-dir \
+#     packaging/linux/io.github.javiier507.MoveMouse.yml
+# Or produce a single-file bundle:
+#   flatpak-builder --repo=repo --force-clean build-dir \
+#     packaging/linux/io.github.javiier507.MoveMouse.yml
+#   flatpak build-bundle repo move-mouse.flatpak io.github.javiier507.MoveMouse
+#
+# Pointer control needs /dev/uinput. Flatpak cannot install host udev rules: copy
+# packaging/linux/70-move-mouse-uinput.rules to /etc/udev/rules.d/ on the host
+# (same rule as the RPM and the tarball). --device=all exposes that device inside
+# the sandbox when the host user already has access.
+app-id: io.github.javiier507.MoveMouse
+runtime: org.freedesktop.Platform
+runtime-version: "26.08"
+sdk: org.freedesktop.Sdk
+sdk-extensions:
+  - org.freedesktop.Sdk.Extension.rust-stable
+command: move-mouse
+finish-args:
+  - --share=ipc
+  - --socket=fallback-x11
+  - --socket=wayland
+  - --device=dri
+  - --device=all
+  - --talk-name=org.gnome.Mutter.IdleMonitor
+  - --talk-name=org.freedesktop.ScreenSaver
+rename-desktop-file: move-mouse.desktop
+rename-icon: move-mouse
+modules:
+  - name: move-mouse
+    buildsystem: simple
+    build-options:
+      append-path: /usr/lib/sdk/rust-stable/bin
+      env:
+        CARGO_HOME: /run/build/move-mouse/cargo
+      build-args:
+        # CI and local builds fetch crates from crates.io. A Flathub submission
+        # must replace this with cargo-sources.json from flatpak-cargo-generator.
+        - --share=network
+    build-commands:
+      - cargo build --release --locked
+      - install -Dm755 target/release/move-mouse /app/bin/move-mouse
+      - |
+        # Flatpak renames the desktop file to the app id; StartupWMClass must
+        # match the xdg app id the binary sets when FLATPAK_ID is present.
+        desktop=$(mktemp)
+        sed 's/^StartupWMClass=.*/StartupWMClass=io.github.javiier507.MoveMouse/' \
+          packaging/linux/move-mouse.desktop > "$desktop"
+        install -Dm644 "$desktop" /app/share/applications/move-mouse.desktop
+      - |
+        version=$(awk -F '"' '/^version = / { print $2; exit }' Cargo.toml)
+        release_date=$(date -u +%Y-%m-%d)
+        install -d /app/share/metainfo
+        sed -e "s/__VERSION__/${version}/g" -e "s/__DATE__/${release_date}/g" \
+          packaging/linux/io.github.javiier507.MoveMouse.metainfo.xml \
+          > /app/share/metainfo/io.github.javiier507.MoveMouse.metainfo.xml
+      - install -Dm644 assets/icons/hicolor/scalable/apps/move-mouse.svg /app/share/icons/hicolor/scalable/apps/move-mouse.svg
+      - |
+        for size in 16x16 22x22 24x24 32x32 48x48 64x64 128x128 256x256 512x512; do
+          install -Dm644 "assets/icons/hicolor/${size}/apps/move-mouse.png" \
+            "/app/share/icons/hicolor/${size}/apps/move-mouse.png"
+        done
+      - install -Dm644 packaging/linux/70-move-mouse-uinput.rules /app/share/move-mouse/70-move-mouse-uinput.rules
+      - install -Dm644 LICENSE /app/share/licenses/move-mouse/LICENSE
+      - install -Dm644 assets/fonts/OFL.txt /app/share/licenses/move-mouse/OFL.txt
+    sources:
+      - type: dir
+        path: ../..
+        skip:
+          - .flatpak-builder
+          - .git
+          - node_modules
+          - target

@@ -15,6 +15,22 @@ pub type SharedApp = Rc<RefCell<Application>>;
 /// The timer checks the cycle every 100 ms; the UI thread never blocks on a wait.
 const TICK: Duration = Duration::from_millis(100);
 
+/// Desktop-file basename for native Linux packages (RPM and the tarball).
+const NATIVE_APP_ID: &str = "move-mouse";
+
+/// Flatpak application id. Must match the renamed desktop entry inside the sandbox.
+const FLATPAK_APP_ID: &str = "io.github.javiier507.MoveMouse";
+
+/// Wayland and X11 look up the icon from this id. Flatpak renames the desktop
+/// file to the reverse-DNS app id; native packages keep `move-mouse.desktop`.
+fn xdg_app_id() -> &'static str {
+    if std::env::var_os("FLATPAK_ID").is_some() {
+        FLATPAK_APP_ID
+    } else {
+        NATIVE_APP_ID
+    }
+}
+
 pub fn render(window: &AppWindow, view: &ViewState) {
     window.set_interval(view.interval as i32);
     window.set_interval_label(view.interval_label.as_str().into());
@@ -76,7 +92,7 @@ pub fn run() -> Result<(), slint::PlatformError> {
     let window = AppWindow::new()?;
     // The id is the desktop-file name. Wayland and X11 use it to find the icon.
     // Set it before the window is shown: the native window reads it at creation.
-    slint::set_xdg_app_id("move-mouse")?;
+    slint::set_xdg_app_id(xdg_app_id())?;
     let app: SharedApp = Rc::new(RefCell::new(Application::new(Deps::system())));
     bind(&window, &app);
 
@@ -96,4 +112,16 @@ pub fn run() -> Result<(), slint::PlatformError> {
     timer.stop();
     app.borrow_mut().close();
     result
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn native_packages_keep_the_short_desktop_id() {
+        // CI and unit tests are not a Flatpak sandbox.
+        assert!(std::env::var_os("FLATPAK_ID").is_none());
+        assert_eq!(xdg_app_id(), NATIVE_APP_ID);
+    }
 }
