@@ -1,0 +1,11 @@
+#!/bin/sh
+# Reload udev so the packaged rule applies to /dev/uinput, and refresh icons.
+set -e
+
+if [ "$1" = "configure" ]; then
+    udevadm control --reload-rules || :
+    udevadm trigger --subsystem-match=misc --sysname-match=uinput || :
+    if command -v gtk-update-icon-cache >/dev/null 2>&1; then
+        gtk-update-icon-cache -q /usr/share/icons/hicolor || :
+    fi
+fi

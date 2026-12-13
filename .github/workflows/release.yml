@@ -27,7 +27,8 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
     outputs:
       release_created: ${{ steps.release.outputs.release_created }}
       tag_name: ${{ steps.release.outputs.tag_name }}
@@ -42,8 +43,11 @@ jobs:
     # Compare with the string 'true'. The output is unset when nothing was
     # released, and a non-empty string would be truthy.
     if: needs.release.outputs.release_created == 'true'
+    # actions: write is the ceiling for caches and artifact upload inside Build.
+    # timeout-minutes is not valid on a job that calls a reusable workflow;
+    # each job in build.yml has its own limit.
     permissions:
-      actions: read
+      actions: write
       contents: write
     uses: ./.github/workflows/build.yml
     with:
