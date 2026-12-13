@@ -5,6 +5,9 @@ name: Build
 # macOS app) are always attached to the run. Leave the tag empty for a manual
 # run. Set it to also upload the same files, plus SHA256SUMS, to that existing
 # release (Release passes the tag it just created).
+#
+# Manual runs (empty tag) keep those workflow artifacts for 7 days. Release runs
+# keep the temporary copies for 1 day; the GitHub Release holds the permanent files.
 on:
   workflow_dispatch:
     inputs:
@@ -60,6 +63,7 @@ jobs:
           name: move-mouse-windows-x86_64
           path: ${{ env.DEV_DRIVE_WORKSPACE }}/target/release/move-mouse.exe
           if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
   test:
     name: Tests (Linux)
@@ -143,18 +147,21 @@ jobs:
           name: move-mouse-linux-x86_64-tar
           path: dist/*.tar.gz
           if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: move-mouse-linux-x86_64-deb
           path: dist/*.deb
           if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: move-mouse-linux-x86_64-rpm
           path: target/x86_64-unknown-linux-gnu/generate-rpm/*.rpm
           if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
   macos:
     name: macOS (.app)
@@ -192,6 +199,7 @@ jobs:
           name: ${{ steps.bundle.outputs.name }}
           path: dist/*.zip
           if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
   flatpak:
     name: Linux (.flatpak)
@@ -207,11 +215,22 @@ jobs:
       # and it restores any entry whose key starts with flatpak-builder-<arch>.
       # That key is stable across commits, so later runs reuse the cache.
       # A key that contains github.sha never matches the restore prefix.
+      #
+      # flatpak-builder@v6 cannot set retention-days. Skip its upload and publish
+      # the same artifact name with actions/upload-artifact.
       - uses: flatpak/flatpak-github-actions/flatpak-builder@v6
         with:
           bundle: move-mouse-linux-x86_64.flatpak
           manifest-path: packaging/linux/io.github.javiier507.MoveMouse.yml
-          artifact-name: move-mouse-linux-x86_64-flatpak
+          upload-artifact: false
+
+      - name: Upload Flatpak
+        uses: actions/upload-artifact@v7
+        with:
+          name: move-mouse-linux-x86_64-flatpak
+          path: move-mouse-linux-x86_64.flatpak
+          if-no-files-found: error
+          retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
   upload-release:
     name: Upload to GitHub release
