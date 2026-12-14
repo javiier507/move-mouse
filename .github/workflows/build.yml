@@ -142,17 +142,18 @@ jobs:
       - name: Package deb
         run: packaging/linux/package-deb.sh
 
+      # Pin the tarball and the deb. A glob under dist/ would also upload stray files.
       - uses: actions/upload-artifact@v7
         with:
           name: move-mouse-linux-x86_64-tar
-          path: dist/*.tar.gz
+          path: dist/move-mouse-${{ steps.version.outputs.version }}-linux-x86_64.tar.gz
           if-no-files-found: error
           retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
       - uses: actions/upload-artifact@v7
         with:
           name: move-mouse-linux-x86_64-deb
-          path: dist/*.deb
+          path: dist/move-mouse_${{ steps.version.outputs.version }}-1_amd64.deb
           if-no-files-found: error
           retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
@@ -194,10 +195,11 @@ jobs:
           ditto -c -k --keepParent "target/release/Move Mouse.app" "dist/${name}.zip"
           echo "name=${name}" >> "$GITHUB_OUTPUT"
 
+      # Exact zip name. dist/*.zip would also upload any other zip in dist/.
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ steps.bundle.outputs.name }}
-          path: dist/*.zip
+          path: dist/${{ steps.bundle.outputs.name }}.zip
           if-no-files-found: error
           retention-days: ${{ inputs.tag_name == '' && 7 || 1 }}
 
@@ -273,6 +275,8 @@ jobs:
             exit 1
           fi
 
+          # One file of each package type, and nothing else. A dist glob can
+          # otherwise copy stray files into the release.
           missing=0
           for pattern in '*.exe' '*.tar.gz' '*.deb' '*.rpm' '*.flatpak' '*.zip'; do
             if ! compgen -G "$pattern" >/dev/null; then
@@ -280,13 +284,40 @@ jobs:
               missing=1
             fi
           done
-          if [ "$missing" -ne 0 ]; then
-            echo "Refusing to publish a release that is missing a package. Files:" >&2
+
+          unexpected=0
+          for pattern in '*.exe' '*.tar.gz' '*.deb' '*.rpm' '*.flatpak' '*.zip'; do
+            mapfile -t matches < <(compgen -G "$pattern" || true)
+            if [ "${#matches[@]}" -gt 1 ]; then
+              echo "Unexpected extra release files matching ${pattern}:" >&2
+              printf '  %s\n' "${matches[@]}" >&2
+              unexpected=1
+            fi
+          done
+          for file in "${files[@]}"; do
+            case "$file" in
+              *.exe|*.tar.gz|*.deb|*.rpm|*.flatpak|*.zip) ;;
+              *)
+                echo "Unexpected release file: ${file}." >&2
+                unexpected=1
+                ;;
+            esac
+          done
+
+          wrong_count=0
+          if [ "${#files[@]}" -ne 6 ]; then
+            echo "Expected exactly 6 release packages, found ${#files[@]}." >&2
+            wrong_count=1
+          fi
+
+          if [ "$missing" -ne 0 ] || [ "$unexpected" -ne 0 ] || [ "$wrong_count" -ne 0 ]; then
+            echo "Refusing to publish unless the release files are exactly one exe, tar.gz, deb, rpm, flatpak, and macOS zip. Files:" >&2
             printf '  %s\n' "${files[@]}" >&2
             exit 1
           fi
 
-          # SHA256SUMS lists every other asset. It is not an entry in itself.
+          # SHA256SUMS lists only those 6 packages. It is not an entry in itself,
+          # so the GitHub Release has 7 assets.
           sha256sum -- "${files[@]}" > SHA256SUMS
           sha256sum -c SHA256SUMS
           cat SHA256SUMS
