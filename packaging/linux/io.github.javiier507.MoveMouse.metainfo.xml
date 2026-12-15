@@ -3,7 +3,7 @@
   <id>io.github.javiier507.MoveMouse</id>
   <name>Move Mouse</name>
   <summary>Move the pointer to keep the session active</summary>
-  <metadata_license>MIT</metadata_license>
+  <metadata_license>CC0-1.0</metadata_license>
   <project_license>MIT</project_license>
   <developer id="io.github.javiier507">
     <name>The Move Mouse contributors</name>
