@@ -1,8 +1,8 @@
-# AGENTS.md
+﻿# AGENTS.md
 
 This file provides guidance to coding agents when working with code in this repository.
 
-**For requirements, quick start and useful commands, see [README.md](./README.md).**
+**For prerequisites and local development commands, see [Development in README.md](./README.md#development).**
 
 ## Rules
 
@@ -16,6 +16,10 @@ English is the official language of this repository. Everything in it must be wr
 
 - **Never run git commands on your own**: no `git add`, `git commit` or `git push`. Run them only when the developer explicitly asks.
 - When asked to commit, apply the [`conventional-commits`](./.agents/skills/conventional-commits/SKILL.md) skill. Commitlint validates the message in the `commit-msg` hook and rejects malformed messages.
+
+## Platform validation
+
+Manual testing has verified real pointer movement on Linux.
 
 ## Skills
 
