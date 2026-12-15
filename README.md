@@ -14,12 +14,14 @@ Move Mouse is available under the [MIT License](./LICENSE). The bundled Inter fo
 ### Prerequisites
 
 - **Rust:** [Rust 1.95 or newer](https://rustup.rs/).
-- **Linux:** A C compiler, `pkg-config`, and Fontconfig development headers. On Fedora, run `sudo dnf install gcc pkgconf-pkg-config fontconfig-devel`. On Debian or Ubuntu, run `sudo apt install build-essential pkg-config libfontconfig1-dev`.
-- **Windows:** [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with the **Desktop development with C++** workload, including the Windows SDK.
-- **macOS:** Xcode Command Line Tools (`xcode-select --install`). To move the pointer, allow Move Mouse under **System Settings → Privacy & Security → Accessibility**.
+- **Linux:** A C compiler, `pkg-config`, and Fontconfig development headers. On Fedora, run `sudo dnf install gcc pkgconf-pkg-config fontconfig-devel`. On Debian or Ubuntu, run `sudo apt install build-essential pkg-config libfontconfig-dev`.
+- **Windows:** For the MSVC Rust toolchain, select the **Desktop development with C++** workload and the Windows SDK in [Visual Studio Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/).
+- **macOS:** Use Xcode or install the standalone Command Line Tools with `xcode-select --install`. To move the pointer, allow Move Mouse under **System Settings → Privacy & Security → Accessibility**.
 - **Commit tooling:** Node.js 24 or newer and the pnpm version declared in [`package.json`](./package.json). Run `pnpm install` to set up the commit tooling and hooks.
 
-On Linux, pointer movement on Wayland requires access to `/dev/uinput`. A native X11 session can fall back to XTEST. The RPM and Debian packages install the udev rule. When running from source or using the Flatpak, install the [udev rule](./packaging/linux/70-move-mouse-uinput.rules) on the host if access is missing. Run these commands from the repository root.
+On Linux, pointer movement on Wayland requires access to `/dev/uinput`. A native X11 session can fall back to XTEST.
+
+The RPM and Debian packages install a udev rule that grants access to the active local session on systems using `systemd-logind`. When running from source or using the Flatpak, install the [udev rule](./packaging/linux/70-move-mouse-uinput.rules) on the host if access is missing. Run these commands from the repository root.
 
 ```bash
 # If /dev/uinput is missing, load the module first.
