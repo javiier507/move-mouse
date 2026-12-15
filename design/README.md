@@ -1,18 +1,18 @@
-# Propuesta de diseño — Move Mouse
+# Design proposal — Move Mouse
 
-Tableros del rediseño, descargados del lienzo de diseño original
-(<https://claude.ai/artifact/3Udkek2Y58YKq6VcNhd5JL>, privado). Son la referencia de la interfaz
-implementada en `app-window.slint` y `ui/`.
+Redesign boards, downloaded from the original design canvas
+(<https://claude.ai/artifact/3Udkek2Y58YKq6VcNhd5JL>, private). They are the reference for the
+interface implemented in `app-window.slint` and `ui/`.
 
-| Archivo | Contenido | Estado |
+| File | Contents | Status |
 |---|---|---|
-| `Main.dc.html` | Contador en marcha (interactivo) | Implementado |
-| `Reposo.dc.html` | Contador detenido | Implementado |
-| `Aviso.dc.html` | Sin permiso en `/dev/uinput` | Implementado |
-| `Ajustes.dc.html` | Vista completa de Ajustes | Secciones Intervalo y Movimiento; el resto de opciones «Nuevo» no existen aún en el código |
-| `Compacto.dc.html` | Modo compacto y menú de la bandeja | No implementado |
-| `Guia.dc.html` | Colores, tipografía y medidas | Tokens en `ui/theme.slint` |
-| `canvas.json` | Posición y títulos de los tableros en el lienzo | — |
+| `Main.dc.html` | Counter running (interactive) | Implemented |
+| `Idle.dc.html` | Counter stopped | Implemented |
+| `Notice.dc.html` | No permission on `/dev/uinput` | Implemented |
+| `Settings.dc.html` | Full Settings view | Interval and Movement sections; the other "New" options do not exist in the code yet |
+| `Compact.dc.html` | Compact mode and the tray menu | Not implemented |
+| `Guide.dc.html` | Colors, type, and sizes | Tokens in `ui/theme.slint` |
+| `canvas.json` | Board positions and titles on the canvas | — |
 
-Los `.dc.html` dependen del visor del lienzo (`support.js`, no incluido): abiertos sueltos en el
-navegador se ve el maquetado estático, pero no las partes con plantillas `{{…}}` de `Main.dc.html`.
+The `.dc.html` files depend on the canvas viewer (`support.js`, not included): opened on their own
+in a browser they show the static layout, but not the `{{…}}` template parts of `Main.dc.html`.

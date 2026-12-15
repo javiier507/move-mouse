@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Modo compacto y bandeja</title>
+<title>Compact mode and tray</title>
 <script src="./support.js"></script>
 </head>
 <body>
@@ -19,10 +19,10 @@ button{font-family:inherit;cursor:pointer}
 
   <div style="display: flex; flex-direction: column; gap: 14px">
     <div style="display: flex; align-items: center; gap: 8px">
-      <span style="font-size: 13px; font-weight: 600">Modo compacto</span>
-      <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">Nuevo</span>
+      <span style="font-size: 13px; font-weight: 600">Compact mode</span>
+      <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span>
     </div>
-    <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #4C5D56">Mini ventana siempre encima. Se arrastra a cualquier esquina; doble clic abre la ventana completa.</p>
+    <p style="margin: 0; font-size: 12px; line-height: 1.5; color: #4C5D56">Mini window always on top. Drag it to any corner; double-click opens the full window.</p>
 
     <div style="width: 290px; display: flex; align-items: center; gap: 14px; padding: 12px 12px 12px 14px; border-radius: 16px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,45,40,0.14), 0 1px 2px rgba(27,45,40,0.08)">
       <div style="position: relative; width: 52px; height: 52px">
@@ -36,9 +36,9 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
         <span style="font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1">00:18</span>
-        <span style="font-size: 12px; color: #5F6E67">En marcha · 12 mov.</span>
+        <span style="font-size: 12px; color: #5F6E67">Running · 12 moves</span>
       </div>
-      <button aria-label="Detener" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #22363D; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
+      <button aria-label="Stop" style="width: 44px; height: 44px; border: 0; border-radius: 12px; background: #22363D; color: #FFFFFF; display: flex; align-items: center; justify-content: center">
         <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="4" width="16" height="16" rx="3"></rect></svg>
       </button>
     </div>
@@ -46,22 +46,22 @@ button{font-family:inherit;cursor:pointer}
 
   <div style="display: flex; flex-direction: column; gap: 14px">
     <div style="display: flex; align-items: center; gap: 8px">
-      <span style="font-size: 13px; font-weight: 600">Menú de la bandeja</span>
-      <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">Nuevo</span>
+      <span style="font-size: 13px; font-weight: 600">Tray menu</span>
+      <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span>
     </div>
 
     <div role="menu" aria-label="Move Mouse" style="width: 260px; display: flex; flex-direction: column; padding: 6px; border-radius: 12px; background: #FFFFFF; box-shadow: 0 8px 24px rgba(27,45,40,0.14), 0 1px 2px rgba(27,45,40,0.08); font-size: 13px">
       <div style="display: flex; align-items: center; gap: 8px; padding: 8px 10px; color: #5F6E67; font-size: 12px">
         <span style="width: 7px; height: 7px; border-radius: 4px; background: #1C9C79"></span>
-        <span>En marcha · próximo en 00:18</span>
+        <span>Running · next in 00:18</span>
       </div>
-      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: #EEF4F1; display: flex; align-items: center; color: #1B2D28; font-size: 13px; font-weight: 600"><span style="flex-grow: 1; text-align: left">Detener ciclo</span><span style="font-size: 11px; font-weight: 500; color: #5F6E67">Ctrl+Alt+M</span></button>
+      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: #EEF4F1; display: flex; align-items: center; color: #1B2D28; font-size: 13px; font-weight: 600"><span style="flex-grow: 1; text-align: left">Stop cycle</span><span style="font-size: 11px; font-weight: 500; color: #5F6E67">Ctrl+Alt+M</span></button>
       <div style="height: 1px; margin: 6px 4px; background: #EDF1EE"></div>
-      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px"><span style="flex-grow: 1; text-align: left">Intervalo</span><span style="color: #5F6E67">30 s ›</span></button>
-      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px"><span style="flex-grow: 1; text-align: left">Detener en</span><span style="color: #5F6E67">Nunca ›</span></button>
+      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px"><span style="flex-grow: 1; text-align: left">Interval</span><span style="color: #5F6E67">30 s ›</span></button>
+      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px"><span style="flex-grow: 1; text-align: left">Stop after</span><span style="color: #5F6E67">Never ›</span></button>
       <div style="height: 1px; margin: 6px 4px; background: #EDF1EE"></div>
-      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px">Abrir Move Mouse</button>
-      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px">Salir</button>
+      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px">Open Move Mouse</button>
+      <button role="menuitem" style="height: 36px; padding: 0 10px; border: 0; border-radius: 8px; background: transparent; display: flex; align-items: center; color: #1B2D28; font-size: 13px">Quit</button>
     </div>
   </div>
 </div>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Settings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#116454}a:hover{color:#0B4A3F}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 420px; min-height: 1480px; box-sizing: border-box; background: #F3F5F2; font-family: Inter, system-ui, sans-serif; color: #1B2D28; display: flex; flex-direction: column; gap: 20px; padding: 18px 24px 28px">
+
+  <header style="display: flex; align-items: center; gap: 6px; height: 44px; margin-left: -10px">
+    <a href="Main.dc.html" aria-label="Back to the counter" style="width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: #2E433C; text-decoration: none">
+      <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"></path></svg>
+    </a>
+    <h1 style="margin: 0; font-size: 17px; font-weight: 600">Settings</h1>
+  </header>
+
+  <!-- Live cycle strip -->
+  <div style="display: flex; align-items: center; gap: 12px; padding: 10px 10px 10px 12px; border-radius: 14px; background: #FFFFFF; border: 1px solid #E3E9E5">
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="none">
+      <circle cx="17" cy="17" r="14" stroke="#E2E9E5" stroke-width="4"></circle>
+      <circle cx="17" cy="17" r="14" stroke="#147D70" stroke-width="4" stroke-linecap="round" stroke-dasharray="88" stroke-dashoffset="35" transform="rotate(-90 17 17)"></circle>
+    </svg>
+    <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 1px">
+      <span style="font-size: 13px; font-weight: 600">Running · <span style="font-variant-numeric: tabular-nums">00:18</span></span>
+      <span style="font-size: 12px; color: #5F6E67">12 movements</span>
+    </div>
+    <button style="height: 36px; padding: 0 14px; border: 0; border-radius: 10px; background: #22363D; color: #FFFFFF; font-size: 13px; font-weight: 600">Stop</button>
+  </div>
+
+  <!-- INTERVAL -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F6E67">Interval</h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E9E5; overflow: hidden">
+      <div style="padding: 14px 16px">
+        <div role="group" aria-label="Quick interval" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 12px; background: #EDF1EE">
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">15 s</button>
+          <button aria-pressed="true" style="height: 34px; border: 0; border-radius: 9px; background: #FFFFFF; color: #116454; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(27,45,40,0.12)">30 s</button>
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">1 min</button>
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">2 min</button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <label for="iv" style="flex-grow: 1; font-size: 14px; font-weight: 500">Custom</label>
+        <div style="display: flex; align-items: center; border: 1px solid #DCE4DF; border-radius: 10px; overflow: hidden">
+          <button aria-label="Decrease" style="width: 36px; height: 36px; border: 0; background: #F6F8F7; color: #2E433C; font-size: 18px">−</button>
+          <input id="iv" value="30" style="width: 52px; height: 36px; border: 0; text-align: center; font-family: inherit; font-size: 14px; font-weight: 600; color: #1B2D28; font-variant-numeric: tabular-nums">
+          <button aria-label="Increase" style="width: 36px; height: 36px; border: 0; background: #F6F8F7; color: #2E433C; font-size: 18px">+</button>
+        </div>
+        <span style="font-size: 13px; color: #5F6E67; width: 22px">sec</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 500">Vary the interval <span style="font-size: 10px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span></span>
+          <span style="font-size: 12px; color: #5F6E67">Adds a random ±20% to each wait</span>
+        </div>
+        <button role="switch" aria-checked="false" aria-label="Vary the interval" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #C9D3CE; display: flex; justify-content: flex-start"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+    </div>
+    <p style="margin: 0 4px; font-size: 12px; color: #5F6E67">From 1 second to 1 hour. Changing it restarts the countdown.</p>
+  </section>
+
+  <!-- MOVEMENT -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F6E67">Movement <span style="font-size: 10px; letter-spacing: 0.04em; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span></h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E9E5; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Only when I am idle</span>
+          <span style="font-size: 12px; color: #5F6E67">Does not move the pointer while you are using it</span>
+        </div>
+        <button role="switch" aria-checked="true" aria-label="Only when I am idle" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #147D70; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-top: 1px solid #EDF1EE">
+        <div style="display: flex; align-items: center">
+          <label for="dist" style="flex-grow: 1; font-size: 14px; font-weight: 500">Distance</label>
+          <span style="font-size: 13px; font-weight: 600; color: #116454; font-variant-numeric: tabular-nums">8 px</span>
+        </div>
+        <div style="position: relative; height: 20px; display: flex; align-items: center">
+          <div style="position: absolute; left: 0; right: 0; height: 4px; border-radius: 2px; background: #E2E9E5"></div>
+          <div style="position: absolute; left: 0; width: 37%; height: 4px; border-radius: 2px; background: #147D70"></div>
+          <div style="position: absolute; left: 37%; width: 20px; height: 20px; margin-left: -10px; border-radius: 10px; background: #FFFFFF; border: 2px solid #147D70; box-sizing: border-box"></div>
+          <input id="dist" type="range" min="1" max="20" value="8" aria-label="Distance in pixels" style="position: absolute; inset: 0; width: 100%; opacity: 0; margin: 0">
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; color: #5F6E67"><span>Subtle</span><span>Noticeable</span></div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Return to the starting point</span>
+          <span style="font-size: 12px; color: #5F6E67">Out and back: the pointer does not drift</span>
+        </div>
+        <button role="switch" aria-checked="true" aria-label="Return to the starting point" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #147D70; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- SESSION -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F6E67">Session <span style="font-size: 10px; letter-spacing: 0.04em; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span></h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E9E5; overflow: hidden">
+      <div style="display: flex; flex-direction: column; gap: 10px; padding: 14px 16px">
+        <div style="display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Stop automatically</span>
+          <span style="font-size: 12px; color: #5F6E67">Stops the cycle after this time</span>
+        </div>
+        <div role="group" aria-label="Stop automatically" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; padding: 3px; border-radius: 12px; background: #EDF1EE">
+          <button aria-pressed="true" style="height: 34px; border: 0; border-radius: 9px; background: #FFFFFF; color: #116454; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(27,45,40,0.12)">Never</button>
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">1 h</button>
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">2 h</button>
+          <button style="height: 34px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">4 h</button>
+        </div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Active hours</span>
+          <span style="font-size: 12px; color: #5F6E67">Mon – Fri · 09:00 – 18:00 · <a href="#schedule" style="font-weight: 500">Edit</a></span>
+        </div>
+        <button role="switch" aria-checked="false" aria-label="Active hours" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #C9D3CE; display: flex; justify-content: flex-start"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STARTUP AND WINDOW -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F6E67">Startup and window <span style="font-size: 10px; letter-spacing: 0.04em; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span></h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E9E5; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Open at login</span>
+          <span style="font-size: 12px; color: #5F6E67">Opens minimized in the tray</span>
+        </div>
+        <button role="switch" aria-checked="false" aria-label="Open at login" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #C9D3CE; display: flex; justify-content: flex-start"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Start the cycle on open</span>
+          <span style="font-size: 12px; color: #5F6E67">Off: it always starts stopped</span>
+        </div>
+        <button role="switch" aria-checked="false" aria-label="Start the cycle on open" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #C9D3CE; display: flex; justify-content: flex-start"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Close to the tray</span>
+          <span style="font-size: 12px; color: #5F6E67">The cycle keeps running with the window closed</span>
+        </div>
+        <button role="switch" aria-checked="true" aria-label="Close to the tray" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #147D70; display: flex; justify-content: flex-end"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Always-visible compact mode</span>
+          <span style="font-size: 12px; color: #5F6E67">Mini window with the countdown, above everything else</span>
+        </div>
+        <button role="switch" aria-checked="false" aria-label="Always-visible compact mode" style="width: 44px; height: 26px; padding: 3px; border: 0; border-radius: 13px; background: #C9D3CE; display: flex; justify-content: flex-start"><span style="width: 20px; height: 20px; border-radius: 10px; background: #FFFFFF; box-shadow: 0 1px 2px rgba(0,0,0,0.2)"></span></button>
+      </div>
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid #EDF1EE">
+        <div style="flex-grow: 1; display: flex; flex-direction: column; gap: 2px">
+          <span style="font-size: 14px; font-weight: 500">Global shortcut</span>
+          <span style="font-size: 12px; color: #5F6E67">Start or stop from any app</span>
+        </div>
+        <button aria-label="Change global shortcut, currently Ctrl Alt M" style="height: 36px; padding: 0 10px; display: flex; align-items: center; gap: 4px; border: 1px solid #DCE4DF; border-radius: 10px; background: #F6F8F7">
+          <kbd style="font-family: inherit; font-size: 12px; font-weight: 600; color: #2E433C; padding: 2px 6px; border-radius: 5px; background: #FFFFFF; border: 1px solid #DCE4DF">Ctrl</kbd>
+          <kbd style="font-family: inherit; font-size: 12px; font-weight: 600; color: #2E433C; padding: 2px 6px; border-radius: 5px; background: #FFFFFF; border: 1px solid #DCE4DF">Alt</kbd>
+          <kbd style="font-family: inherit; font-size: 12px; font-weight: 600; color: #2E433C; padding: 2px 6px; border-radius: 5px; background: #FFFFFF; border: 1px solid #DCE4DF">M</kbd>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- APPEARANCE -->
+  <section style="display: flex; flex-direction: column; gap: 8px">
+    <h2 style="margin: 0 4px; display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #5F6E67">Appearance <span style="font-size: 10px; letter-spacing: 0.04em; color: #116454; background: #DFF1EB; padding: 2px 7px; border-radius: 999px">New</span></h2>
+    <div style="border-radius: 16px; background: #FFFFFF; border: 1px solid #E3E9E5; overflow: hidden">
+      <div style="display: flex; align-items: center; gap: 12px; padding: 12px 16px">
+        <span style="flex-grow: 1; font-size: 14px; font-weight: 500">Theme</span>
+        <div role="group" aria-label="Theme" style="display: flex; gap: 4px; padding: 3px; border-radius: 12px; background: #EDF1EE">
+          <button aria-pressed="true" style="height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: #FFFFFF; color: #116454; font-size: 13px; font-weight: 600; box-shadow: 0 1px 2px rgba(27,45,40,0.12)">System</button>
+          <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">Light</button>
+          <button style="height: 32px; padding: 0 12px; border: 0; border-radius: 9px; background: transparent; color: #4C5D56; font-size: 13px; font-weight: 600">Dark</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer style="display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 4px">
+    <p style="margin: 0; font-size: 12px; color: #5F6E67">Changes apply immediately and are saved on their own.</p>
+    <button style="height: 36px; padding: 0 12px; border: 0; background: transparent; color: #116454; font-size: 13px; font-weight: 600">Restore defaults</button>
+  </footer>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":420,"height":1480}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>
