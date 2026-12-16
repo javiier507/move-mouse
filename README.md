@@ -45,7 +45,7 @@ cargo run --release   # Run the release build
 
 The release executable is `target/release/move-mouse` (`target/release/move-mouse.exe` on Windows). It includes the interface, icons, and fonts.
 
-On Linux, `cargo portable` builds an x86-64 executable for glibc 2.31 or newer at `target/x86_64-unknown-linux-gnu/release/move-mouse`. Install Zig and run `cargo install --locked cargo-zigbuild` before using the alias.
+On Linux, `cargo portable` builds an x86-64 executable for glibc 2.31 or newer at `target/x86_64-unknown-linux-gnu/release/move-mouse`. Install Zig 0.14.1 (the version CI uses) and run `cargo install --locked cargo-zigbuild` before using the alias.
 
 ### Useful commands
 
