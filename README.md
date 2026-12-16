@@ -7,6 +7,8 @@ Move Mouse is a desktop app built with Rust and [Slint](https://slint.dev/) that
 - Optionally return the pointer to its starting position after each movement.
 - See the countdown, movement count, and time of the last movement. Settings are saved automatically.
 
+![Move Mouse main window showing a stopped 30-second countdown and the Start button](./docs/screenshot.png)
+
 Move Mouse is available under the [MIT License](./LICENSE). The bundled Inter font uses the [SIL Open Font License 1.1](./assets/fonts/OFL.txt).
 
 ## Development
