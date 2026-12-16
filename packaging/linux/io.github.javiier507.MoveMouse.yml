@@ -18,6 +18,8 @@ sdk: org.freedesktop.Sdk
 sdk-extensions:
   - org.freedesktop.Sdk.Extension.rust-stable
 command: move-mouse
+rename-desktop-file: move-mouse.desktop
+rename-icon: move-mouse
 finish-args:
   - --share=ipc
   - --socket=fallback-x11
@@ -26,8 +28,6 @@ finish-args:
   - --device=all
   - --talk-name=org.gnome.Mutter.IdleMonitor
   - --talk-name=org.freedesktop.ScreenSaver
-rename-desktop-file: move-mouse.desktop
-rename-icon: move-mouse
 modules:
   - name: move-mouse
     buildsystem: simple
@@ -63,8 +63,8 @@ modules:
             "/app/share/icons/hicolor/${size}/apps/move-mouse.png"
         done
       - install -Dm644 packaging/linux/70-move-mouse-uinput.rules /app/share/move-mouse/70-move-mouse-uinput.rules
-      - install -Dm644 LICENSE /app/share/licenses/move-mouse/LICENSE
-      - install -Dm644 assets/fonts/OFL.txt /app/share/licenses/move-mouse/OFL.txt
+      - install -Dm644 LICENSE /app/share/licenses/io.github.javiier507.MoveMouse/LICENSE
+      - install -Dm644 assets/fonts/OFL.txt /app/share/licenses/io.github.javiier507.MoveMouse/OFL.txt
     sources:
       - type: dir
         path: ../..
